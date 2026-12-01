@@ -10,6 +10,7 @@ import { ServicesPage } from '../features/services/ServicesPage'
 import { SalesPage } from '../features/sales/SalesPage'
 import { ProductsPage } from '../features/products/ProductsPage'
 import { BarbersPage } from '../features/barbers/BarbersPage'
+import { FirstAdminSetupPage } from '../features/setup/FirstAdminSetupPage'
 
 function ProtectedApp() {
   const { client, loading, session, membership } = useAuth()
@@ -17,7 +18,7 @@ function ProtectedApp() {
   if (!client) return import.meta.env.DEV ? <PreviewPage /> : <SetupPage />
   if (loading) return <div className="screen-center"><span className="spinner" />Cargando tu espacio…</div>
   if (!session) return <Navigate to="/login" replace />
-  if (!membership) return <div className="screen-center"><div className="notice-card"><b>Tu cuenta aún no tiene acceso a una sucursal.</b><p>Pide al administrador que te agregue desde la configuración del negocio.</p></div></div>
+  if (!membership) return <FirstAdminSetupPage />
 
   return (
     <AppShell>
@@ -44,7 +45,7 @@ export function App() {
   const demoModeEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_MODE === 'true'
   return (
     <Routes>
-      {demoModeEnabled && <Route path="/preview" element={<PreviewPage />} />}
+      {demoModeEnabled && <Route path="/preview/*" element={<PreviewPage />} />}
       <Route path="/login" element={client ? (session ? <Navigate to="/" replace /> : <LoginPage />) : <Navigate to="/" replace />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>

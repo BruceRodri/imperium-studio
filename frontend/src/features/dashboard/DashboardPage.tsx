@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarClock, CircleDollarSign, Package, Receipt, Scissors, ShoppingBag, Users } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 
 type Snapshot = { income: number; appointments: number; lowStock: number; team: number; services: number; products: number }
@@ -19,6 +19,9 @@ function localEndOfDay() {
 
 export function DashboardPage({ preview = false }: { preview?: boolean }) {
   const { client, membership, session } = useAuth()
+  const location = useLocation()
+  const demoRoute = location.pathname === '/preview' || location.pathname.startsWith('/preview/')
+  const routeTo = (path: string) => demoRoute ? `/preview${path === '/' ? '' : path}?role=${membership?.role ?? 'admin'}` : path
   const [snapshot, setSnapshot] = useState(emptySnapshot)
   const [loading, setLoading] = useState(true)
   const admin = membership?.role === 'admin'
@@ -81,7 +84,7 @@ export function DashboardPage({ preview = false }: { preview?: boolean }) {
     <div className="dashboard-page">
       <div className="page-heading-row">
         <div><div className="eyebrow">{today}</div><h1>Hola, {greetingName}.</h1><p>{admin ? 'Aquí tienes el resumen de tu negocio.' : 'Este es tu resumen de trabajo.'}</p></div>
-        {admin && <Link className="button button-dark" to="/ventas">Nueva venta <ArrowRight size={16} /></Link>}
+        {admin && <Link className="button button-dark" to={routeTo('/ventas')}>Nueva venta <ArrowRight size={16} /></Link>}
       </div>
       <section className="stats-grid" aria-label="Resumen del negocio">
         {stats.map(({ label, value, icon: Icon, tone, foot }, index) => <article className="stat-card" key={label}>
@@ -93,7 +96,7 @@ export function DashboardPage({ preview = false }: { preview?: boolean }) {
       <section className="dashboard-grid">
         <article className="panel-card welcome-panel">
           <div className="welcome-copy"><div className="eyebrow">IMPERIUM STUDIO</div><h2>{admin ? 'Cada detalle cuenta.' : 'Tu jornada empieza aquí.'}</h2><p>{admin ? 'Registra las operaciones del local y mantén las ventas, la caja y el inventario al día.' : 'Revisa tus citas y mantén tus servicios actualizados.'}</p>
-            <Link to={admin ? '/productos' : '/agenda'} className="text-link">{admin ? 'Revisar inventario' : 'Ver mi agenda'} <ArrowRight size={15} /></Link>
+            <Link to={routeTo(admin ? '/productos' : '/agenda')} className="text-link">{admin ? 'Revisar inventario' : 'Ver mi agenda'} <ArrowRight size={15} /></Link>
           </div>
           <div className="welcome-illustration"><div className="mirror-shape"><span /><i /><b /></div><div className="illustration-chair" /></div>
         </article>
@@ -108,7 +111,7 @@ export function DashboardPage({ preview = false }: { preview?: boolean }) {
               { to: '/agenda', icon: CalendarClock, label: 'Mis citas', sub: 'Ver agenda de hoy' },
               { to: '/ventas', icon: Scissors, label: 'Mis servicios', sub: 'Cortes y comisiones' },
               { to: '/productos', icon: ShoppingBag, label: 'Productos', sub: 'Consultar catálogo' },
-            ]).map(({ to, icon: Icon, label, sub }) => <Link to={to} className="quick-link" key={to}><span className="quick-icon"><Icon size={17} /></span><span><b>{label}</b><small>{sub}</small></span><ArrowRight className="quick-arrow" size={16} /></Link>)}
+            ]).map(({ to, icon: Icon, label, sub }) => <Link to={routeTo(to)} className="quick-link" key={to}><span className="quick-icon"><Icon size={17} /></span><span><b>{label}</b><small>{sub}</small></span><ArrowRight className="quick-arrow" size={16} /></Link>)}
           </div>
         </article>
       </section>

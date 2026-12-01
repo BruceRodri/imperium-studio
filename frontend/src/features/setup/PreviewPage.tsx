@@ -24,10 +24,14 @@ function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) 
 }
 
 export function PreviewPage() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [role, setRole] = useState<AppRole>(() => searchParams.get('role') === 'barber' ? 'barber' : 'admin')
+  function changeRole(nextRole: AppRole) {
+    setRole(nextRole)
+    setSearchParams({ role: nextRole }, { replace: true })
+  }
   return <PreviewFrame role={role}><AppShell>
-    <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>setRole(event.target.value as AppRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option></select></label></div>
+    <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>changeRole(event.target.value as AppRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option></select></label></div>
     <Routes>
       <Route path="/" element={<DashboardPage preview />} />
       <Route path="/agenda" element={<ModulePage title="Agenda" subtitle="Citas y turnos del equipo" icon="calendar" />} />

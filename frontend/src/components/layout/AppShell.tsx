@@ -38,7 +38,11 @@ export function AppShell({ children }: PropsWithChildren) {
   const location = useLocation()
   const role: AppRole = membership?.role ?? 'barber'
   const links = role === 'admin' ? adminLinks : barberLinks
-  const title = links.find(link => link.to === location.pathname)?.label ?? 'Imperium Studio'
+  const preview = location.pathname === '/preview' || location.pathname.startsWith('/preview/')
+  const currentPath = preview ? (location.pathname.slice('/preview'.length) || '/') : location.pathname
+  const demoQuery = preview ? `?role=${role}` : ''
+  const linkTo = (to: string) => preview ? `/preview${to === '/' ? '' : to}${demoQuery}` : to
+  const title = links.find(link => link.to === currentPath)?.label ?? 'Imperium Studio'
   const displayName = session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || (role === 'admin' ? 'Administrador' : 'Mateo Rivera')
 
   return (
@@ -58,13 +62,13 @@ export function AppShell({ children }: PropsWithChildren) {
         <div className="nav-label">MENÚ PRINCIPAL</div>
         <nav className="side-nav">
           {links.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}>
+            <NavLink key={to} to={linkTo(to)} end={end} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
               {to === '/productos' && role === 'admin' && <span className="nav-indicator" />}
             </NavLink>
           ))}
         </nav>
-        {role === 'admin' && <div className="sidebar-bottom"><NavLink to="/configuracion" className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}><Settings size={18} /><span>Configuración</span></NavLink></div>}
+        {role === 'admin' && <div className="sidebar-bottom"><NavLink to={linkTo('/configuracion')} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}><Settings size={18} /><span>Configuración</span></NavLink></div>}
         <div className="sidebar-user">
           <div className="avatar">{initials(displayName)}</div>
           <div className="user-copy"><b>{displayName}</b><small>{role === 'admin' ? 'Administrador' : 'Barbero'}</small></div>
