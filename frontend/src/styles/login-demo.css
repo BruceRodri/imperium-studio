@@ -1,0 +1,12 @@
+.login-demo{border-top:1px solid #eee;margin-top:18px;padding-top:15px}
+.login-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.login-demo-heading span{font-size:9px;letter-spacing:.14em;color:#92774e;font-weight:700}
+.login-demo-heading small,.login-demo-footnote{font-size:10px;color:#929596}
+.login-demo-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.login-demo-button{height:44px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #e6e1d8;border-radius:5px;background:#faf9f6;color:#464746;text-decoration:none;font-size:12px;font-weight:600;transition:background .15s,border-color .15s,transform .15s}
+.login-demo-button svg:first-child{color:#987b50}
+.login-demo-button svg:last-child{margin-left:auto;margin-right:10px;color:#b4ab9d}
+.login-demo-button span{margin-right:auto}
+.login-demo-button:hover{background:#f2eee6;border-color:#d8cbb6;transform:translateY(-1px)}
+.login-demo-footnote{display:block;margin-top:9px;line-height:1.5}
+@media(max-width:480px){.login-demo-heading{align-items:flex-start;flex-direction:column;gap:3px}.login-demo-actions{gap:7px}.login-demo-button{font-size:11px}}

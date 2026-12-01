@@ -1,5 +1,5 @@
 import { useMemo, useState, type PropsWithChildren } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import type { AppRole } from '../../lib/supabase/types'
 import { AuthContext, type AuthContextValue } from '../auth/auth-context'
 import { AppShell } from '../../components/layout/AppShell'
@@ -24,7 +24,8 @@ function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) 
 }
 
 export function PreviewPage() {
-  const [role, setRole] = useState<AppRole>('admin')
+  const [searchParams] = useSearchParams()
+  const [role, setRole] = useState<AppRole>(() => searchParams.get('role') === 'barber' ? 'barber' : 'admin')
   return <PreviewFrame role={role}><AppShell>
     <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>setRole(event.target.value as AppRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option></select></label></div>
     <Routes>

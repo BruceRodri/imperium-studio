@@ -41,9 +41,10 @@ function ProtectedApp() {
 
 export function App() {
   const { client, session } = useAuth()
+  const demoModeEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_MODE === 'true'
   return (
     <Routes>
-      {import.meta.env.DEV && <Route path="/preview" element={<PreviewPage />} />}
+      {demoModeEnabled && <Route path="/preview" element={<PreviewPage />} />}
       <Route path="/login" element={client ? (session ? <Navigate to="/" replace /> : <LoginPage />) : <Navigate to="/" replace />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>
