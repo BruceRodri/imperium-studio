@@ -17,7 +17,8 @@ Sistema interno para barbería y servicio de uñas. Frontend React + TypeScript 
 3. `npx supabase start` (solo si usarás Supabase local; requiere Docker).
 4. `npx supabase db reset` aplica migraciones locales.
 5. Para el backend remoto, copia `.env.example` a `.env.local` e ingresa URL y publishable key desde el panel de Supabase.
-6. `npm run dev`
+6. Vincula el proyecto remoto con `npm run supabase:link` y aplica las migraciones con `npm run supabase:push`.
+7. `npm run dev`
 
 `npm run build` genera la versión web instalable en `dist/`. Para desplegar, configura las mismas variables públicas en el proveedor de hosting y publica `dist/`. No agregues claves `service_role` al frontend ni al repositorio.
 
