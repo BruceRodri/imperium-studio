@@ -15,6 +15,8 @@
 
 # Supabase local temporary state (keep migrations and config tracked)
 .supabase/.temp/
+/backend/supabase/.branches/
+/backend/supabase/.temp/
 
 # Local editor and OS files
 .vscode/

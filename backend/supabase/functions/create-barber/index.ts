@@ -25,30 +25,32 @@ Deno.serve(async (request: Request) => {
     const branchId = String(body.branch_id || '')
     const fullName = String(body.full_name || '').trim()
     const email = String(body.email || '').trim().toLowerCase()
+    const password = String(body.password || '')
     const commission = Number(body.commission_percent)
-    if (!branchId || !fullName || !email || !Number.isFinite(commission) || commission < 0 || commission > 100) {
-      return respond({ error: 'Revisa sucursal, nombre, correo y porcentaje de comisión.' }, 400)
+    if (!branchId || !fullName || !email || password.length < 12 || !Number.isFinite(commission) || commission < 0 || commission > 100) {
+      return respond({ error: 'Revisa sucursal, nombre, correo, contraseña (mínimo 12 caracteres) y comisión.' }, 400)
     }
 
     const adminClient = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
     const { data: adminMembership, error: membershipError } = await adminClient
       .from('branch_memberships').select('role,is_active').eq('branch_id', branchId).eq('user_id', user.id).maybeSingle()
     if (membershipError || !adminMembership?.is_active || adminMembership.role !== 'admin') {
-      return respond({ error: 'Solo el administrador activo de esta sucursal puede invitar barberos.' }, 403)
+      return respond({ error: 'Solo el administrador activo de esta sucursal puede crear barberos.' }, 403)
     }
 
-    const { data: invitation, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, { data: { full_name: fullName } })
-    if (inviteError || !invitation.user) return respond({ error: inviteError?.message || 'No se pudo crear la invitación.' }, 400)
+    const { data: account, error: createError } = await adminClient.auth.admin.createUser({
+      email, password, email_confirm: true, user_metadata: { full_name: fullName },
+    })
+    if (createError || !account.user) return respond({ error: createError?.message || 'No se pudo crear la cuenta.' }, 400)
 
     const { error: insertError } = await adminClient.from('branch_memberships').insert({
-      branch_id: branchId,
-      user_id: invitation.user.id,
-      role: 'barber',
-      commission_percent: commission,
-      is_active: true,
+      branch_id: branchId, user_id: account.user.id, role: 'barber', commission_percent: commission, is_active: true,
     })
-    if (insertError) return respond({ error: insertError.message }, 400)
-    return respond({ user_id: invitation.user.id, message: 'Invitación enviada.' }, 200)
+    if (insertError) {
+      await adminClient.auth.admin.deleteUser(account.user.id)
+      return respond({ error: insertError.message }, 400)
+    }
+    return respond({ user_id: account.user.id, message: 'Cuenta de barbero creada.' }, 200)
   } catch (error) {
     return respond({ error: error instanceof Error ? error.message : 'Error inesperado.' }, 500)
   }
