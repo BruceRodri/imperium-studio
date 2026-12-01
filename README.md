@@ -29,9 +29,9 @@ En **Project Settings → Environment Variables**, crea `VITE_SUPABASE_URL` y `V
 
 El usuario de prueba compartido está en [`users.md`](users.md).
 
-## Flujo GitHub: `staging` → `main`
+## Despliegue automático desde `main`
 
-Trabaja y sube cambios a `staging`. El workflow `.github/workflows/deploy.yml` avanza `main` solo cuando `staging` contiene a `main` (fast-forward); después aplica migraciones y despliega `create-barber` en Supabase, y publica el frontend en Vercel. Los pushes directos a `main` también despliegan. Si las ramas divergen, el workflow se detiene sin sobrescribir `main`; integra `main` en `staging` y vuelve a subir. Si faltan secrets de despliegue, compila el frontend, deja una advertencia y omite Supabase/Vercel hasta que estén configurados.
+Sube los cambios directamente a `main`. Cada push compila el frontend, aplica las migraciones y despliega `create-barber` en Supabase, y publica el frontend en Vercel. Si faltan secrets de despliegue, compila el frontend, deja una advertencia y omite Supabase/Vercel hasta que estén configurados.
 
 En **GitHub → Settings → Secrets and variables → Actions**, configura estos repository secrets:
 
@@ -40,4 +40,4 @@ En **GitHub → Settings → Secrets and variables → Actions**, configura esto
 - `SUPABASE_DB_PASSWORD`: contraseña de la base de datos del proyecto.
 - `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID`: credenciales del proyecto Vercel.
 
-En Vercel, configura también `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` como variables de producción. El workflow importa esas variables antes de compilar. Habilita permiso de escritura de `GITHUB_TOKEN` para Actions; no protejas `main` con reglas que bloqueen el push automático de la rama `staging`.
+En Vercel, configura también `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` como variables de producción. El workflow importa esas variables antes de compilar. El workflow solo necesita permiso de lectura del repositorio; no requiere una GitHub App ni permiso de escritura para `GITHUB_TOKEN`.

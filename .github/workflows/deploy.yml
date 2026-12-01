@@ -1,51 +1,22 @@
-name: Promote and deploy
+name: Deploy
 
 on:
   push:
     branches:
-      - staging
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: production-deploy
   cancel-in-progress: false
 
 jobs:
-  promote:
-    if: github.ref == 'refs/heads/staging'
-    runs-on: ubuntu-latest
-    outputs:
-      deploy_sha: ${{ steps.promote.outputs.deploy_sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Promote staging to main
-        id: promote
-        run: |
-          git fetch origin main staging
-          if ! git merge-base --is-ancestor origin/main origin/staging; then
-            echo "staging no desciende de main. Integra main en staging y vuelve a subir." >&2
-            exit 1
-          fi
-          git push origin origin/staging:refs/heads/main
-          echo "deploy_sha=$(git rev-parse origin/staging)" >> "$GITHUB_OUTPUT"
-
   deploy:
-    needs: promote
-    if: >-
-      always() &&
-      (github.ref == 'refs/heads/main' ||
-      (github.ref == 'refs/heads/staging' && needs.promote.result == 'success'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref == 'refs/heads/staging' && needs.promote.outputs.deploy_sha || github.sha }}
 
       - uses: pnpm/action-setup@v4
         with:
