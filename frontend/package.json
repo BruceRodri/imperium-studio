@@ -13,6 +13,7 @@
     "supabase:reset": "npx supabase --workdir ../backend db reset",
     "supabase:link": "npx supabase --workdir ../backend link",
     "supabase:push": "npx supabase --workdir ../backend db push",
+    "supabase:deploy-invite": "npx supabase --workdir ../backend functions deploy invite-barber",
     "supabase:types": "npx supabase gen types typescript --local > src/lib/supabase/database.types.ts"
   },
   "dependencies": {

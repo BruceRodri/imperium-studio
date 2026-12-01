@@ -5,17 +5,22 @@ import { AuthContext, type AuthContextValue } from '../auth/auth-context'
 import { AppShell } from '../../components/layout/AppShell'
 import { DashboardPage } from '../dashboard/DashboardPage'
 import { ModulePage } from '../shared/ModulePage'
+import { DemoStoreProvider } from '../shared/demo-store'
+import { ServicesPage } from '../services/ServicesPage'
+import { SalesPage } from '../sales/SalesPage'
+import { ProductsPage } from '../products/ProductsPage'
+import { BarbersPage } from '../barbers/BarbersPage'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
   const value = useMemo<AuthContextValue>(() => ({
     client: null,
     loading: false,
     session: null,
-    membership: { branchId: 'preview-branch', branchName: 'Sucursal principal', role, userId: 'preview-user' },
+    membership: { branchId: 'preview-branch', branchName: 'Sucursal principal', role, userId: role === 'barber' ? 'preview-barber-mateo' : 'preview-admin' },
     signIn: async () => {},
     signOut: async () => {},
   }), [role])
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={value}><DemoStoreProvider>{children}</DemoStoreProvider></AuthContext.Provider>
 }
 
 export function PreviewPage() {
@@ -25,9 +30,10 @@ export function PreviewPage() {
     <Routes>
       <Route path="/" element={<DashboardPage preview />} />
       <Route path="/agenda" element={<ModulePage title="Agenda" subtitle="Citas y turnos del equipo" icon="calendar" />} />
-      <Route path="/ventas" element={<ModulePage title="Ventas" subtitle="Servicios y productos registrados" icon="receipt" />} />
-      <Route path="/productos" element={<ModulePage title="Productos" subtitle="Catálogo, compras y existencias" icon="box" />} />
-      <Route path="/barberos" element={<ModulePage title="Barberos" subtitle="Equipo, actividad y comisiones" icon="users" />} />
+      <Route path="/ventas" element={<SalesPage />} />
+      <Route path="/productos" element={<ProductsPage />} />
+      <Route path="/barberos" element={<BarbersPage />} />
+      <Route path="/servicios" element={<ServicesPage />} />
       <Route path="/caja" element={<ModulePage title="Caja" subtitle="Aperturas, cierres y métodos de pago" icon="wallet" />} />
       <Route path="/gastos" element={<ModulePage title="Gastos" subtitle="Costos y comprobantes del local" icon="receipt" />} />
       <Route path="/arriendos" element={<ModulePage title="Arriendos" subtitle="Espacios, cobros y pagos pendientes" icon="key" />} />

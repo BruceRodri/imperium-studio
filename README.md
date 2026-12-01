@@ -3,7 +3,7 @@
 El repositorio está separado en dos carpetas principales:
 
 - `frontend/`: aplicación web instalable PWA hecha con React, TypeScript, Tailwind CSS y Supabase JS.
-- `backend/`: configuración y migraciones de Supabase (PostgreSQL, Auth y reglas RLS).
+- `backend/`: configuración y migraciones de Supabase (PostgreSQL, Auth, reglas RLS y Edge Functions).
 
 ## Ver la interfaz
 
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Vite mostrará la dirección local (normalmente `http://localhost:5173`). En desarrollo se abre un dashboard de muestra con datos ficticios para revisar el diseño; el inicio de sesión y los módulos con datos reales requieren URL y publishable key en `frontend/.env.local`.
+Vite mostrará la dirección local (normalmente `http://localhost:5173`). En desarrollo puedes revisar los paneles de servicios, ventas, productos y equipo con datos de muestra; ventas de ejemplo también actualizan el stock dentro de esa sesión. El inicio de sesión y los datos reales requieren URL y publishable key en `frontend/.env.local`.
 
 ## Backend Supabase
 

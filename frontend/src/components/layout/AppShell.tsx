@@ -13,6 +13,7 @@ const adminLinks = [
   { to: '/agenda', label: 'Agenda', icon: CalendarDays },
   { to: '/ventas', label: 'Ventas', icon: Receipt },
   { to: '/productos', label: 'Productos', icon: Package },
+  { to: '/servicios', label: 'Servicios', icon: Scissors },
   { to: '/barberos', label: 'Barberos', icon: Users },
   { to: '/caja', label: 'Caja', icon: Wallet },
   { to: '/gastos', label: 'Gastos', icon: ClipboardList },
@@ -38,7 +39,7 @@ export function AppShell({ children }: PropsWithChildren) {
   const role: AppRole = membership?.role ?? 'barber'
   const links = role === 'admin' ? adminLinks : barberLinks
   const title = links.find(link => link.to === location.pathname)?.label ?? 'Imperium Studio'
-  const displayName = session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || 'Equipo'
+  const displayName = session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || (role === 'admin' ? 'Administrador' : 'Mateo Rivera')
 
   return (
     <div className="app-frame">

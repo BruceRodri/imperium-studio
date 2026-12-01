@@ -6,6 +6,10 @@ import { useAuth } from '../features/auth/useAuth'
 import { SetupPage } from '../features/setup/SetupPage'
 import { ModulePage } from '../features/shared/ModulePage'
 import { PreviewPage } from '../features/setup/PreviewPage'
+import { ServicesPage } from '../features/services/ServicesPage'
+import { SalesPage } from '../features/sales/SalesPage'
+import { ProductsPage } from '../features/products/ProductsPage'
+import { BarbersPage } from '../features/barbers/BarbersPage'
 
 function ProtectedApp() {
   const { client, loading, session, membership } = useAuth()
@@ -20,9 +24,10 @@ function ProtectedApp() {
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/agenda" element={<ModulePage title="Agenda" subtitle="Citas y turnos del equipo" icon="calendar" />} />
-        <Route path="/ventas" element={<ModulePage title="Ventas" subtitle="Servicios y productos registrados" icon="receipt" />} />
-        <Route path="/productos" element={<ModulePage title="Productos" subtitle="Catálogo, compras y existencias" icon="box" />} />
-        <Route path="/barberos" element={<ModulePage title="Barberos" subtitle="Equipo, actividad y comisiones" icon="users" />} />
+        <Route path="/ventas" element={<SalesPage />} />
+        <Route path="/productos" element={<ProductsPage />} />
+        <Route path="/barberos" element={<BarbersPage />} />
+        <Route path="/servicios" element={<ServicesPage />} />
         <Route path="/caja" element={<ModulePage title="Caja" subtitle="Aperturas, cierres y métodos de pago" icon="wallet" />} />
         <Route path="/gastos" element={<ModulePage title="Gastos" subtitle="Costos y comprobantes del local" icon="receipt" />} />
         <Route path="/arriendos" element={<ModulePage title="Arriendos" subtitle="Espacios, cobros y pagos pendientes" icon="key" />} />
