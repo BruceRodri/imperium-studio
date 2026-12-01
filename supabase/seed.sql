@@ -1,0 +1,1 @@
+-- Base de desarrollo local; no contiene usuarios ni información personal.

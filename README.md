@@ -1,29 +1,30 @@
 # Imperium Studio
 
-Sistema web instalable como PWA para administrar la barbería y el servicio de uñas.
+Sistema interno para barbería y servicio de uñas. Frontend React + TypeScript + Tailwind CSS, PWA instalable y backend Supabase (Auth + PostgreSQL con RLS).
 
-## Tecnologías previstas
+## Incluye
 
-- React + TypeScript + Vite
-- Tailwind CSS
-- Supabase (Auth y PostgreSQL)
-- PWA para instalar desde el navegador
+- Roles `admin` y `barber`, acceso condicionado por sucursal.
+- Estructura inicial de agenda, servicios, ventas, comisiones, productos, compras, caja, gastos y arriendos.
+- Migración SQL con políticas Row Level Security; el barbero consulta sus citas y sus líneas de venta, mientras que la administración gestiona los datos de la sucursal.
+- Dashboard sensible al rol e interfaz adaptable a móvil.
+- PWA con aviso de actualización. El caché de la app no debe guardar respuestas privadas de Supabase.
 
-## Roles previstos
+## Desarrollo local
 
-- **Admin:** gestión completa del local, agenda, servicios, barberos, ventas, caja, compras, inventario, arriendos y reportes.
-- **Barbero:** acceso a su agenda, servicios realizados, productos vendidos y comisiones.
+1. Instala Node.js 22 o superior y Docker Desktop (para Supabase local).
+2. `npm install`
+3. `npx supabase start` (solo si usarás Supabase local; requiere Docker).
+4. `npx supabase db reset` aplica migraciones locales.
+5. Para el backend remoto, copia `.env.example` a `.env.local` e ingresa URL y publishable key desde el panel de Supabase.
+6. `npm run dev`
 
-## Módulos previstos
+`npm run build` genera la versión web instalable en `dist/`. Para desplegar, configura las mismas variables públicas en el proveedor de hosting y publica `dist/`. No agregues claves `service_role` al frontend ni al repositorio.
 
-- Inicio y resumen del negocio
-- Agenda y citas
-- Registro de servicios y ventas
-- Barberos y comisiones
-- Productos, compras e inventario
-- Gastos, caja y arriendos
-- Reportes por periodo
+## Primer acceso
 
-## Desarrollo
+La primera sucursal y el primer administrador deben crearse mediante una tarea de aprovisionamiento controlada en Supabase (después de crear el usuario administrador). No se habilita el alta pública de sucursales ni de miembros desde el navegador. El panel no mostrará datos reales hasta configurar el proyecto, aplicar la migración y asignar una membresía.
 
-Las variables locales se guardan en `.env.local`. Nunca subir claves privadas ni credenciales al repositorio.
+## Estado
+
+La estructura y navegación inicial están preparadas. Los módulos de agenda, venta y CRUD todavía son espacios de interfaz; antes de operar el negocio hay que implementar sus formularios y conectar las funciones transaccionales (especialmente ventas y movimientos de inventario).
