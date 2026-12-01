@@ -1,5 +1,5 @@
 import { useMemo, useState, type PropsWithChildren } from 'react'
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom'
 import type { AppRole } from '../../lib/supabase/types'
 import { AuthContext, type AuthContextValue } from '../auth/auth-context'
 import { AppShell } from '../../components/layout/AppShell'
@@ -12,14 +12,15 @@ import { ProductsPage } from '../products/ProductsPage'
 import { BarbersPage } from '../barbers/BarbersPage'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
+  const navigate = useNavigate()
   const value = useMemo<AuthContextValue>(() => ({
     client: null,
     loading: false,
     session: null,
     membership: { branchId: 'preview-branch', branchName: 'Sucursal principal', role, userId: role === 'barber' ? 'preview-barber-mateo' : 'preview-admin' },
     signIn: async () => {},
-    signOut: async () => {},
-  }), [role])
+    signOut: async () => { navigate('/login', { replace: true }) },
+  }), [navigate, role])
   return <AuthContext.Provider value={value}><DemoStoreProvider>{children}</DemoStoreProvider></AuthContext.Provider>
 }
 
