@@ -1,18 +1,46 @@
 # Backend Supabase
 
-La configuración vive en `backend/supabase/`:
+La infraestructura de Supabase como código está en `backend/supabase/`:
 
-- `config.toml`: configuración local de Supabase CLI.
-- `migrations/`: esquema SQL y políticas RLS para los roles `admin` y `barber`.
-- `functions/create-barber/`: creación segura de cuentas de barbero; comprueba que quien la crea sea admin de la sucursal.
-- `seed.sql`: reservado para datos de desarrollo.
+- `config.toml`: proyecto local, API, Auth y puertos.
+- `migrations/`: esquema, funciones SQL y políticas RLS.
+- `functions/create-barber/`: Edge Function para crear cuentas de barberos con verificación de sesión y rol administrador.
+- `seed.sql`: datos opcionales para desarrollo local.
 
-Desde `frontend/`, ejecuta `npm run supabase:start` y luego `npm run supabase:reset` para iniciar la base local (necesita Docker Desktop).
+## Desarrollo local
 
-Para Supabase remoto, ejecuta desde `frontend/` `npm run supabase:link` y `npm run supabase:push`. Copia `frontend/.env.example` a `frontend/.env.local` y completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+Requiere Docker Desktop. Ejecuta desde `frontend/`:
 
-Despliega el alta directa de barberos con `npm run supabase:deploy-create-barber` después de vincular el proyecto. El administrador define una contraseña temporal y se la comparte al barbero por privado.
+```powershell
+pnpm install
+pnpm supabase:start
+pnpm supabase:reset
+```
 
-La función `record_sale` guarda el precio vigente como snapshot, atribuye cada línea al barbero y descuenta los productos del inventario en la misma transacción. `create_product` y `adjust_inventory` escriben en el libro de movimientos. Para dar de baja a un barbero, se marca `branch_memberships.is_active = false`; la política SQL revoca el borrado físico de membresías y conserva ventas y citas históricas.
+El reset aplica las migraciones y carga `seed.sql` si contiene datos. La app local usa las credenciales impresas por `supabase start`; guárdalas en `frontend/.env` como `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-El esquema contempla sucursales, usuarios, servicios, agenda, ventas, pagos, productos, compras, inventario, caja, gastos y espacios arrendados. La interfaz demo deja revisar servicios, ventas, productos y equipo sin una cuenta; los demás módulos aún necesitan integración antes de uso diario.
+## Conectar un proyecto remoto
+
+1. Crea un proyecto en Supabase Dashboard y copia su URL y publishable key a `frontend/.env` (puedes partir de `frontend/.env.example`). Nunca pongas una `service_role` o secret key en el frontend.
+2. Desde `frontend/`, vincula el proyecto con su referencia:
+
+   ```powershell
+   pnpm supabase:link
+   ```
+
+   La CLI pedirá la referencia del proyecto y, si corresponde, la contraseña de la base.
+3. Revisa las migraciones pendientes y publícalas:
+
+   ```powershell
+   pnpm supabase:push
+   ```
+
+4. Despliega el alta de barberos cuando vayas a usar esa función:
+
+   ```powershell
+   pnpm supabase:deploy-create-barber
+   ```
+
+La app usa `@supabase/supabase-js` para Auth y consultas. Servicios, ventas, productos, membresías y barberos consumen tablas y RPC protegidas por RLS. Para registrar el primer administrador, crea el usuario en Authentication y asígnale su membresía `admin` desde SQL Editor con acceso al Dashboard; no se exponen claves privilegiadas en el cliente.
+
+`record_sale` guarda el precio vigente como snapshot, atribuye cada línea al barbero y descuenta el inventario en la misma transacción. `create_product` y `adjust_inventory` escriben en el libro de movimientos. La baja de barberos es lógica para conservar el historial.

@@ -26,3 +26,6 @@ Thumbs.db
 
 # Private working attachments
 .codex-attachments/
+
+# Shared frontend env template only; replace placeholders locally before use
+!frontend/.env
