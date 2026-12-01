@@ -40,11 +40,11 @@ function ProtectedApp() {
 }
 
 export function App() {
-  const { client } = useAuth()
+  const { client, session } = useAuth()
   return (
     <Routes>
       {import.meta.env.DEV && <Route path="/preview" element={<PreviewPage />} />}
-      <Route path="/login" element={client ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/login" element={client ? (session ? <Navigate to="/" replace /> : <LoginPage />) : <Navigate to="/" replace />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>
   )
