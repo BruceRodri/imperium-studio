@@ -5,11 +5,12 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { useAuth } from '../features/auth/useAuth'
 import { SetupPage } from '../features/setup/SetupPage'
 import { ModulePage } from '../features/shared/ModulePage'
+import { PreviewPage } from '../features/setup/PreviewPage'
 
 function ProtectedApp() {
   const { client, loading, session, membership } = useAuth()
 
-  if (!client) return <SetupPage />
+  if (!client) return import.meta.env.DEV ? <PreviewPage /> : <SetupPage />
   if (loading) return <div className="screen-center"><span className="spinner" />Cargando tu espacio…</div>
   if (!session) return <Navigate to="/login" replace />
   if (!membership) return <div className="screen-center"><div className="notice-card"><b>Tu cuenta aún no tiene acceso a una sucursal.</b><p>Pide al administrador que te agregue desde la configuración del negocio.</p></div></div>
@@ -37,6 +38,7 @@ export function App() {
   const { client } = useAuth()
   return (
     <Routes>
+      {import.meta.env.DEV && <Route path="/preview" element={<PreviewPage />} />}
       <Route path="/login" element={client ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>

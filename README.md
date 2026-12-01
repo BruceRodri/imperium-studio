@@ -1,31 +1,22 @@
 # Imperium Studio
 
-Sistema interno para barbería y servicio de uñas. Frontend React + TypeScript + Tailwind CSS, PWA instalable y backend Supabase (Auth + PostgreSQL con RLS).
+El repositorio está separado en dos carpetas principales:
 
-## Incluye
+- `frontend/`: aplicación web instalable PWA hecha con React, TypeScript, Tailwind CSS y Supabase JS.
+- `backend/`: configuración y migraciones de Supabase (PostgreSQL, Auth y reglas RLS).
 
-- Roles `admin` y `barber`, acceso condicionado por sucursal.
-- Estructura inicial de agenda, servicios, ventas, comisiones, productos, compras, caja, gastos y arriendos.
-- Migración SQL con políticas Row Level Security; el barbero consulta sus citas y sus líneas de venta, mientras que la administración gestiona los datos de la sucursal.
-- Dashboard sensible al rol e interfaz adaptable a móvil.
-- PWA con aviso de actualización. El caché de la app no debe guardar respuestas privadas de Supabase.
+## Ver la interfaz
 
-## Desarrollo local
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-1. Instala Node.js 22 o superior y Docker Desktop (para Supabase local).
-2. `npm install`
-3. `npx supabase start` (solo si usarás Supabase local; requiere Docker).
-4. `npx supabase db reset` aplica migraciones locales.
-5. Para el backend remoto, copia `.env.example` a `.env.local` e ingresa URL y publishable key desde el panel de Supabase.
-6. Vincula el proyecto remoto con `npm run supabase:link` y aplica las migraciones con `npm run supabase:push`.
-7. `npm run dev`
+Vite mostrará la dirección local (normalmente `http://localhost:5173`). En desarrollo se abre un dashboard de muestra con datos ficticios para revisar el diseño; el inicio de sesión y los módulos con datos reales requieren URL y publishable key en `frontend/.env.local`.
 
-`npm run build` genera la versión web instalable en `dist/`. Para desplegar, configura las mismas variables públicas en el proveedor de hosting y publica `dist/`. No agregues claves `service_role` al frontend ni al repositorio.
+## Backend Supabase
 
-## Primer acceso
+Instala Docker Desktop para ejecutar Supabase local. Desde la carpeta `frontend` puedes usar `npm run supabase:start` y `npm run supabase:reset`; la configuración está en `backend/supabase/`. Consulta [backend/README.md](backend/README.md) para conectar un proyecto remoto.
 
-La primera sucursal y el primer administrador deben crearse mediante una tarea de aprovisionamiento controlada en Supabase (después de crear el usuario administrador). No se habilita el alta pública de sucursales ni de miembros desde el navegador. El panel no mostrará datos reales hasta configurar el proyecto, aplicar la migración y asignar una membresía.
-
-## Estado
-
-La estructura y navegación inicial están preparadas. Los módulos de agenda, venta y CRUD todavía son espacios de interfaz; antes de operar el negocio hay que implementar sus formularios y conectar las funciones transaccionales (especialmente ventas y movimientos de inventario).
+No guardes en el frontend ni en Git una clave `service_role`.

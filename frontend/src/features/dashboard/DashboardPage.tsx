@@ -17,7 +17,7 @@ function localEndOfDay() {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString()
 }
 
-export function DashboardPage() {
+export function DashboardPage({ preview = false }: { preview?: boolean }) {
   const { client, membership, session } = useAuth()
   const [snapshot, setSnapshot] = useState(emptySnapshot)
   const [loading, setLoading] = useState(true)
@@ -26,7 +26,12 @@ export function DashboardPage() {
   const today = new Intl.DateTimeFormat('es-EC', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
   useEffect(() => {
-    if (!client || !membership) return
+    if (preview) {
+      setSnapshot({ income: 1240, appointments: 4, lowStock: 2, team: 3, services: 18, products: 7 })
+      setLoading(false)
+      return
+    }
+    if (!client || !membership) { setLoading(false); return }
     const supabase = client
     let live = true
     async function load() {
@@ -58,7 +63,7 @@ export function DashboardPage() {
     }
     void load()
     return () => { live = false }
-  }, [admin, client, membership])
+  }, [admin, client, membership, preview])
 
   const stats = admin ? [
     { label: 'Ingresos del mes', value: money.format(snapshot.income), icon: CircleDollarSign, tone: 'sage', foot: 'Ventas completadas' },

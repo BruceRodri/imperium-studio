@@ -8,11 +8,11 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
-    "supabase:start": "npx supabase start",
-    "supabase:stop": "npx supabase stop",
-    "supabase:reset": "npx supabase db reset",
-    "supabase:link": "npx supabase link",
-    "supabase:push": "npx supabase db push",
+    "supabase:start": "npx supabase --workdir ../backend start",
+    "supabase:stop": "npx supabase --workdir ../backend stop",
+    "supabase:reset": "npx supabase --workdir ../backend db reset",
+    "supabase:link": "npx supabase --workdir ../backend link",
+    "supabase:push": "npx supabase --workdir ../backend db push",
     "supabase:types": "npx supabase gen types typescript --local > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
