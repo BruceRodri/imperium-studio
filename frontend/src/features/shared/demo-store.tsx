@@ -1,20 +1,40 @@
 import { createContext, useContext, useState, type Dispatch, type PropsWithChildren, type SetStateAction } from 'react'
+import { dateKeyInTimeZone, yearMonthInTimeZone } from './time-zone'
 
 export type DemoService = { id: string; name: string; price: number; duration_minutes: number; is_active: boolean }
 export type DemoProduct = { id: string; name: string; sale_price: number; stock_on_hand: number; is_active: boolean }
-export type DemoSale = { id: string; customer: string; items: string[]; barberId: string; barberName: string; total: number; method: string; date: string }
+export type DemoSale = { id: string; customer: string; items: string[]; barberId: string; barberName: string; total: number; method: string; date: string; createdAt?: string }
 export type DemoBarber = { id: string; name: string; specialty: string; active: boolean }
+export type DemoCashSession = { id: string; opened_at: string; opening_amount: number; closed_at: string | null; closing_amount: number | null; notes: string | null }
+export type DemoCashPayment = { id: string; method: string; amount: number; created_at: string }
+export type DemoExpense = { id: string; category: string; description: string; amount: number; spent_at: string; payment_method: string | null }
+export type DemoSpace = { id: string; name: string; monthly_rent: number; is_active: boolean }
+export type DemoTenant = { id: string; space_id: string; full_name: string; phone: string | null; is_active: boolean }
+export type DemoCharge = { id: string; tenant_id: string; period: string; amount: number; due_date: string; status: string }
+export type DemoRentPayment = { id: string; charge_id: string; amount: number; paid_at: string; method: string }
+export type DemoBranch = { id: string; name: string; address: string | null; phone: string | null; timezone: string; currency: string }
 
 type Store = {
   services: DemoService[]; setServices: Dispatch<SetStateAction<DemoService[]>>
   products: DemoProduct[]; setProducts: Dispatch<SetStateAction<DemoProduct[]>>
   sales: DemoSale[]; setSales: Dispatch<SetStateAction<DemoSale[]>>
   barbers: DemoBarber[]; setBarbers: Dispatch<SetStateAction<DemoBarber[]>>
+  cashSessions: DemoCashSession[]; setCashSessions: Dispatch<SetStateAction<DemoCashSession[]>>
+  cashPayments: DemoCashPayment[]; setCashPayments: Dispatch<SetStateAction<DemoCashPayment[]>>
+  expenses: DemoExpense[]; setExpenses: Dispatch<SetStateAction<DemoExpense[]>>
+  spaces: DemoSpace[]; setSpaces: Dispatch<SetStateAction<DemoSpace[]>>
+  tenants: DemoTenant[]; setTenants: Dispatch<SetStateAction<DemoTenant[]>>
+  charges: DemoCharge[]; setCharges: Dispatch<SetStateAction<DemoCharge[]>>
+  rentPayments: DemoRentPayment[]; setRentPayments: Dispatch<SetStateAction<DemoRentPayment[]>>
+  branch: DemoBranch; setBranch: Dispatch<SetStateAction<DemoBranch>>
 }
 
 const StoreContext = createContext<Store | null>(null)
 
 export function DemoStoreProvider({ children }: PropsWithChildren) {
+  const now = new Date()
+  const today = dateKeyInTimeZone(now, 'America/Guayaquil')
+  const month = yearMonthInTimeZone(now, 'America/Guayaquil')
   const [services, setServices] = useState<DemoService[]>([
     { id: 'svc-classic', name: 'Corte clásico', price: 12, duration_minutes: 30, is_active: true },
     { id: 'svc-fade-beard', name: 'Fade + barba', price: 18, duration_minutes: 50, is_active: true },
@@ -39,7 +59,24 @@ export function DemoStoreProvider({ children }: PropsWithChildren) {
     { id: 'preview-barber-diego', name: 'Diego Pérez', specialty: 'Corte y barba', active: true },
     { id: 'preview-barber-luis', name: 'Luis Andrade', specialty: 'Corte clásico', active: true },
   ])
-  return <StoreContext.Provider value={{ services, setServices, products, setProducts, sales, setSales, barbers, setBarbers }}>{children}</StoreContext.Provider>
+  const [cashSessions, setCashSessions] = useState<DemoCashSession[]>([])
+  const [cashPayments, setCashPayments] = useState<DemoCashPayment[]>([])
+  const [expenses, setExpenses] = useState<DemoExpense[]>([
+    { id: 'demo-expense-1', category: 'Insumos', description: 'Compra de toallas', amount: 24, spent_at: new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString(), payment_method: 'cash' },
+  ])
+  const [spaces, setSpaces] = useState<DemoSpace[]>([
+    { id: 'demo-space-chair', name: 'Silla de barbería 1', monthly_rent: 180, is_active: true },
+    { id: 'demo-space-nails', name: 'Cabina de uñas', monthly_rent: 220, is_active: true },
+  ])
+  const [tenants, setTenants] = useState<DemoTenant[]>([
+    { id: 'demo-tenant-diego', space_id: 'demo-space-chair', full_name: 'Diego Pérez', phone: '099 123 4567', is_active: true },
+  ])
+  const [charges, setCharges] = useState<DemoCharge[]>([
+    { id: 'demo-charge-current', tenant_id: 'demo-tenant-diego', period: `${month}-01`, amount: 180, due_date: today, status: 'pending' },
+  ])
+  const [rentPayments, setRentPayments] = useState<DemoRentPayment[]>([])
+  const [branch, setBranch] = useState<DemoBranch>({ id: 'preview-branch', name: 'Sucursal principal', address: 'Quito, Ecuador', phone: '', timezone: 'America/Guayaquil', currency: 'USD' })
+  return <StoreContext.Provider value={{ services, setServices, products, setProducts, sales, setSales, barbers, setBarbers, cashSessions, setCashSessions, cashPayments, setCashPayments, expenses, setExpenses, spaces, setSpaces, tenants, setTenants, charges, setCharges, rentPayments, setRentPayments, branch, setBranch }}>{children}</StoreContext.Provider>
 }
 
 export function useDemoStore() { return useContext(StoreContext) }

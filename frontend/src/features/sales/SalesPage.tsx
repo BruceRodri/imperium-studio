@@ -76,8 +76,9 @@ export function SalesPage(){
   }
   const nextProducts=products.map(product=>{const sold=cart.filter(line=>line.kind==='product'&&line.id===product.id).reduce((sum,line)=>sum+line.quantity,0);return sold?{...product,stock_on_hand:product.stock_on_hand-sold}:product})
   const labels=cart.map(line=>{const item=line.kind==='service'?services.find(entry=>entry.id===line.id):products.find(entry=>entry.id===line.id);return`${item?.name??'Artículo'}${line.quantity>1?` × ${line.quantity}`:''}`})
-  const record:DemoSale={id:String(1049+rows.length),customer:customer.trim()||'Venta mostrador',items:labels,barberId:barberUserId||'',barberName:sellers.find(item=>item.id===barberUserId)?.name||'Administración',total:cartTotal,method:methods.find(([value])=>value===method)?.[1]??'Efectivo',date:'Ahora'}
-  store?.setProducts(nextProducts);store?.setSales([record,...(store?.sales??[])]);setProducts(nextProducts);setRows(admin?[record,...rows]:[record,...rows]);setNotice(`Venta registrada para ${record.barberName}. El inventario de productos se descontó.`);setCart([]);setCustomer('');setModal(false);setSaving(false)
+   const createdAt=new Date().toISOString()
+   const record:DemoSale={id:String(1049+rows.length),customer:customer.trim()||'Venta mostrador',items:labels,barberId:barberUserId||'',barberName:sellers.find(item=>item.id===barberUserId)?.name||'Administración',total:cartTotal,method:methods.find(([value])=>value===method)?.[1]??'Efectivo',date:'Ahora',createdAt}
+   store?.setProducts(nextProducts);store?.setSales([record,...(store?.sales??[])]);store?.setCashPayments(payments=>[{id:`demo-payment-${Date.now()}`,method,amount:cartTotal,created_at:createdAt},...payments]);setProducts(nextProducts);setRows(admin?[record,...rows]:[record,...rows]);setNotice(`Venta registrada para ${record.barberName}. El inventario de productos se descontó.`);setCart([]);setCustomer('');setModal(false);setSaving(false)
  }
 
  const itemDetails=cart.map((line,index)=>{const item=line.kind==='service'?services.find(entry=>entry.id===line.id):products.find(entry=>entry.id===line.id);return{line,item,index,price:Number(line.kind==='service'?(item as DemoService|undefined)?.price:(item as DemoProduct|undefined)?.sale_price??0)}})

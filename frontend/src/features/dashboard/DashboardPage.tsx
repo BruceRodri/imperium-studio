@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import type { AppointmentStatus } from '../../lib/supabase/types'
 import { loadAllRows } from '../shared/load-all-rows'
+import { useDemoStore } from '../shared/demo-store'
 import { addDaysInTimeZone, startOfDayInTimeZone, startOfMonthInTimeZone } from '../shared/time-zone'
 
 type Snapshot = { income: number; appointments: number; lowStock: number; team: number; services: number; products: number; completed: number; noShow: number }
@@ -14,6 +15,7 @@ const emptySnapshot: Snapshot = { income: 0, appointments: 0, lowStock: 0, team:
 const money = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
 export function DashboardPage({ preview = false }: { preview?: boolean }) {
   const { client, membership, session } = useAuth()
+  const demo = useDemoStore()
   const location = useLocation()
   const demoRoute = location.pathname === '/preview' || location.pathname.startsWith('/preview/')
   const routeTo = (path: string) => demoRoute ? `/preview${path === '/' ? '' : path}?role=${membership?.role ?? 'admin'}` : path
@@ -30,11 +32,25 @@ export function DashboardPage({ preview = false }: { preview?: boolean }) {
 
   useEffect(() => {
     if (preview) {
-      setSnapshot({ income: 1240, appointments: 3, lowStock: 2, team: 3, services: 18, products: 7, completed: 14, noShow: 1 })
+      const visibleSales = (demo?.sales ?? []).filter(sale => admin || sale.barberId === membership?.userId)
+      const serviceNames = (demo?.services ?? []).map(item => item.name)
+      const productNames = (demo?.products ?? []).map(item => item.name)
+      setSnapshot({
+        income: visibleSales.reduce((total, sale) => total + Number(sale.total), 0),
+        appointments: 3,
+        lowStock: (demo?.products ?? []).filter(item => item.is_active && item.stock_on_hand <= 0).length,
+        team: (demo?.barbers ?? []).filter(item => item.active).length,
+        services: visibleSales.reduce((total, sale) => total + sale.items.filter(name => serviceNames.some(service => name.includes(service))).length, 0),
+        products: visibleSales.reduce((total, sale) => total + sale.items.filter(name => productNames.some(product => name.includes(product))).length, 0),
+        completed: 14,
+        noShow: 1,
+      })
       if (admin) {
         const sampleTime = new Date(Date.now() + 45 * 60_000).toISOString()
         setUpcomingAppointments([{ id: 'preview-next-1', customer: 'Andrés Morales', service: 'Corte clásico', barber: 'Mateo Rivera', startsAt: sampleTime }, { id: 'preview-next-2', customer: 'Carlos Vega', service: 'Fade + barba', barber: 'Diego Pérez', startsAt: new Date(Date.now() + 120 * 60_000).toISOString() }])
-        setRecentActivity([{ id: 'preview-sale-1', at: new Date(Date.now() - 25 * 60_000).toISOString(), title: 'Venta completada', detail: 'Corte clásico · Efectivo', amount: 12 }, { id: 'preview-expense-1', at: new Date(Date.now() - 90 * 60_000).toISOString(), title: 'Gasto registrado', detail: 'Insumos de limpieza · Efectivo', amount: -22.5 }])
+        const salesActivity = visibleSales.map((sale, index) => ({ id: `preview-sale-${sale.id}`, at: sale.createdAt ?? new Date(Date.now() - index * 30 * 60_000).toISOString(), title: 'Venta completada', detail: `${sale.items.join(' · ')} · ${sale.method}`, amount: Number(sale.total) }))
+        const expenseActivity = (demo?.expenses ?? []).map(expense => ({ id: `preview-expense-${expense.id}`, at: expense.spent_at, title: 'Gasto registrado', detail: `${expense.category} · ${expense.description}`, amount: -Number(expense.amount) }))
+        setRecentActivity([...salesActivity, ...expenseActivity].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6))
       }
       if (!admin) {
         const now = Date.now()
@@ -114,7 +130,7 @@ export function DashboardPage({ preview = false }: { preview?: boolean }) {
     }
     void load()
     return () => { live = false }
-  }, [admin, client, membership, preview, timeZone])
+  }, [admin, client, demo?.barbers, demo?.expenses, demo?.products, demo?.sales, demo?.services, membership, preview, timeZone])
 
   const stats = admin ? [
     { label: 'Ingresos del mes', value: money.format(snapshot.income), icon: CircleDollarSign, tone: 'sage', foot: 'Ventas completadas' },
