@@ -26,9 +26,8 @@ Deno.serve(async (request: Request) => {
     const fullName = String(body.full_name || '').trim()
     const email = String(body.email || '').trim().toLowerCase()
     const password = String(body.password || '')
-    const commission = Number(body.commission_percent)
-    if (!branchId || !fullName || !email || password.length < 12 || !Number.isFinite(commission) || commission < 0 || commission > 100) {
-      return respond({ error: 'Revisa sucursal, nombre, correo, contraseña (mínimo 12 caracteres) y comisión.' }, 400)
+    if (!branchId || !fullName || !email || password.length < 12) {
+      return respond({ error: 'Revisa sucursal, nombre, correo, contraseña (mínimo 12 caracteres).' }, 400)
     }
 
     const adminClient = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
@@ -44,7 +43,7 @@ Deno.serve(async (request: Request) => {
     if (createError || !account.user) return respond({ error: createError?.message || 'No se pudo crear la cuenta.' }, 400)
 
     const { error: insertError } = await adminClient.from('branch_memberships').insert({
-      branch_id: branchId, user_id: account.user.id, role: 'barber', commission_percent: commission, is_active: true,
+      branch_id: branchId, user_id: account.user.id, role: 'barber', is_active: true,
     })
     if (insertError) {
       await adminClient.auth.admin.deleteUser(account.user.id)

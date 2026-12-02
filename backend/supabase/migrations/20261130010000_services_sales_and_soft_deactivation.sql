@@ -50,7 +50,7 @@ begin
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'Agrega al menos un servicio o producto';
   end if;
-  if p_payment_method not in ('cash','card','transfer','other') then raise exception 'Método de pago inválido'; end if;
+  if p_payment_method not in ('cash','transfer') then raise exception 'Método de pago inválido'; end if;
 
   -- Resolve authoritative prices from the active branch catalog and lock stock rows.
   for v_item in select value from jsonb_array_elements(p_items) loop

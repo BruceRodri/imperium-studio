@@ -19,7 +19,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setLoading(true)
     const { data, error } = await client
       .from('branch_memberships')
-      .select('branch_id, role, branches(id, name)')
+      .select('branch_id, role, branches(id, name, timezone)')
       .eq('user_id', activeSession.user.id)
       .eq('is_active', true)
       .limit(1)
@@ -30,6 +30,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setMembership(data && branch ? {
       branchId: data.branch_id,
       branchName: branch.name,
+      timezone: branch.timezone || 'America/Guayaquil',
       role: data.role as AppRole,
       userId: activeSession.user.id,
     } : null)

@@ -10,6 +10,7 @@ import { ServicesPage } from '../services/ServicesPage'
 import { SalesPage } from '../sales/SalesPage'
 import { ProductsPage } from '../products/ProductsPage'
 import { BarbersPage } from '../barbers/BarbersPage'
+import { AgendaPage } from '../agenda/AgendaPage'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
   const navigate = useNavigate()
@@ -17,7 +18,7 @@ function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) 
     client: null,
     loading: false,
     session: null,
-    membership: { branchId: 'preview-branch', branchName: 'Sucursal principal', role, userId: role === 'barber' ? 'preview-barber-mateo' : 'preview-admin' },
+    membership: { branchId: 'preview-branch', branchName: 'Sucursal principal', timezone: 'America/Guayaquil', role, userId: role === 'barber' ? 'preview-barber-mateo' : 'preview-admin' },
     signIn: async () => {},
     signOut: async () => { navigate('/login', { replace: true }) },
   }), [navigate, role])
@@ -35,7 +36,7 @@ export function PreviewPage() {
     <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>changeRole(event.target.value as AppRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option></select></label></div>
     <Routes>
       <Route path="/" element={<DashboardPage preview />} />
-      <Route path="/agenda" element={<ModulePage title="Agenda" subtitle="Citas y turnos del equipo" icon="calendar" />} />
+      <Route path="/agenda" element={<AgendaPage />} />
       <Route path="/ventas" element={<SalesPage />} />
       <Route path="/productos" element={<ProductsPage />} />
       <Route path="/barberos" element={<BarbersPage />} />

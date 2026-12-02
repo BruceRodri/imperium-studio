@@ -4,13 +4,14 @@ import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { useAuth } from '../features/auth/useAuth'
 import { SetupPage } from '../features/setup/SetupPage'
-import { ModulePage } from '../features/shared/ModulePage'
 import { PreviewPage } from '../features/setup/PreviewPage'
 import { ServicesPage } from '../features/services/ServicesPage'
 import { SalesPage } from '../features/sales/SalesPage'
 import { ProductsPage } from '../features/products/ProductsPage'
 import { BarbersPage } from '../features/barbers/BarbersPage'
 import { FirstAdminSetupPage } from '../features/setup/FirstAdminSetupPage'
+import { AgendaPage } from '../features/agenda/AgendaPage'
+import { CashPage, ExpensesPage, RentalsPage, ReportsPage, SettingsPage } from '../features/admin/AdminPages'
 
 function ProtectedApp() {
   const { client, loading, session, membership } = useAuth()
@@ -24,16 +25,16 @@ function ProtectedApp() {
     <AppShell>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/agenda" element={<ModulePage title="Agenda" subtitle="Citas y turnos del equipo" icon="calendar" />} />
+        <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/ventas" element={<SalesPage />} />
         <Route path="/productos" element={<ProductsPage />} />
         <Route path="/barberos" element={<BarbersPage />} />
         <Route path="/servicios" element={<ServicesPage />} />
-        <Route path="/caja" element={<ModulePage title="Caja" subtitle="Aperturas, cierres y métodos de pago" icon="wallet" />} />
-        <Route path="/gastos" element={<ModulePage title="Gastos" subtitle="Costos y comprobantes del local" icon="receipt" />} />
-        <Route path="/arriendos" element={<ModulePage title="Arriendos" subtitle="Espacios, cobros y pagos pendientes" icon="key" />} />
-        <Route path="/reportes" element={<ModulePage title="Reportes" subtitle="Resultados por período y categoría" icon="chart" />} />
-        <Route path="/configuracion" element={<ModulePage title="Configuración" subtitle="Sucursal, usuarios, servicios y permisos" icon="settings" />} />
+        <Route path="/caja" element={<CashPage />} />
+        <Route path="/gastos" element={<ExpensesPage />} />
+        <Route path="/arriendos" element={<RentalsPage />} />
+        <Route path="/reportes" element={<ReportsPage />} />
+        <Route path="/configuracion" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

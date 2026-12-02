@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import {
   ArrowDownLeft, ArrowRight, ArrowUpRight, Banknote, CalendarDays, ChartNoAxesCombined,
-  Check, ChevronDown, CreditCard, Download, Filter, KeyRound, Package,
+  Check, ChevronDown, Download, Filter, KeyRound, Package,
   Plus, Receipt, Search, Settings, ShoppingBag, Scissors, Users, Wallet, X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -24,13 +24,13 @@ const seed: Record<ModuleKey, Row[]> = {
   Ventas: [
     { time: 'Hoy · 10:42', primary: 'Corte + perfilado', secondary: 'Venta #1048 · efectivo', person: 'Mateo R.', state: 'Completada', amount: '$18,00' },
     { time: 'Hoy · 10:18', primary: 'Pomada mate × 1', secondary: 'Venta #1047 · transferencia', person: 'Diego P.', state: 'Completada', amount: '$14,00' },
-    { time: 'Hoy · 09:55', primary: 'Corte clásico', secondary: 'Venta #1046 · tarjeta', person: 'Luis A.', state: 'Completada', amount: '$12,00' },
+    { time: 'Hoy · 09:55', primary: 'Corte clásico', secondary: 'Venta #1046 · transferencia', person: 'Luis A.', state: 'Completada', amount: '$12,00' },
     { time: 'Ayer · 18:36', primary: 'Fade + barba', secondary: 'Venta #1045 · efectivo', person: 'Mateo R.', state: 'Completada', amount: '$18,00' },
   ],
   Productos: [
     { time: 'PR-001', primary: 'Pomada mate Imperium', secondary: 'Cuidado capilar · 100 g', person: '12 unidades', state: 'Disponible', amount: '$14,00' },
     { time: 'PR-002', primary: 'Cera de fijación', secondary: 'Peinado · 120 ml', person: '8 unidades', state: 'Disponible', amount: '$11,50' },
-    { time: 'PR-003', primary: 'Aceite para barba', secondary: 'Barba · 30 ml', person: '2 unidades', state: 'Stock bajo', amount: '$9,00' },
+    { time: '03', primary: 'Aceite para barba', secondary: 'Barba · 30 ml', person: '2 unidades', state: 'Disponible', amount: '$9,00' },
     { time: 'PR-004', primary: 'Shampoo carbón', secondary: 'Limpieza · 250 ml', person: '0 unidades', state: 'Agotado', amount: '$12,00' },
     { time: 'PR-005', primary: 'Polvo texturizador', secondary: 'Peinado · 20 g', person: '6 unidades', state: 'Disponible', amount: '$16,00' },
   ],
@@ -71,8 +71,8 @@ const seed: Record<ModuleKey, Row[]> = {
 const labels: Record<ModuleKey, [string, string, string, string]> = {
   Agenda: ['Citas de hoy', 'Por confirmar', 'Servicios agendados', 'En atención'],
   Ventas: ['Ventas de hoy', 'Servicios', 'Productos', 'Ticket promedio'],
-  Productos: ['Productos activos', 'Stock bajo', 'Agotados', 'Valor inventario'],
-  Barberos: ['Equipo activo', 'Servicios del mes', 'Comisiones estimadas', 'Mejor día'],
+  Productos: ['Productos activos', 'Disponibles', 'Agotados', 'Valor inventario'],
+  Barberos: ['Equipo activo', 'Servicios del mes', 'Productos vendidos', 'Mejor día'],
   Caja: ['Fondo inicial', 'Ingresos', 'Egresos', 'Saldo esperado'],
   Gastos: ['Gastos del mes', 'Este semana', 'Categoría principal', 'Registros'],
   Arriendos: ['Espacios', 'Arrendados', 'Disponibles', 'Cobros del mes'],
@@ -83,7 +83,7 @@ const labels: Record<ModuleKey, [string, string, string, string]> = {
 const values: Record<ModuleKey, [string, string, string, string]> = {
   Agenda: ['8', '3', '$126', '2'], Ventas: ['$248', '18', '7', '$13,78'], Productos: ['24', '3', '1', '$842'],
   Barberos: ['3', '55', '$240', 'Viernes'], Caja: ['$50', '$248', '$47', '$251'], Gastos: ['$264', '$86', 'Insumos', '8'],
-  Arriendos: ['2', '1', '1', '$180'], Reportes: ['$1.462', '$264', '$180', '$1.378'], Configuración: ['Principal', '8', '3', '3'],
+  Arriendos: ['2', '1', '1', '$180'], Reportes: ['$1.462', '$264', '$180', '$1.378'], Configuración: ['Principal', '8', '3', '2'],
 }
 
 export function ModulePage({ title, subtitle, icon }: Props) {
@@ -161,11 +161,11 @@ export function ModulePage({ title, subtitle, icon }: Props) {
     {key === 'Configuración' && <section className="settings-grid"><article className="panel-card settings-card"><div className="module-icon"><Settings size={20}/></div><h2>{tab === 'Servicios' ? 'Catálogo de servicios' : tab === 'Equipo' ? 'Usuarios y equipo' : tab === 'Sucursal' ? 'Datos del local' : tab === 'Permisos' ? 'Roles y permisos' : 'Preferencias del negocio'}</h2><p>{tab === 'Permisos' ? 'Administra qué puede consultar el barbero y qué acciones quedan reservadas para administración.' : 'Ajustes de Imperium Studio para organizar la operación de la sucursal.'}</p><div className="field-pair"><label>Nombre del negocio<input defaultValue="Imperium Studio" /></label><label>Sucursal<input defaultValue="Local principal" /></label></div><div className="field-pair"><label>Moneda<select defaultValue="USD"><option>USD</option></select></label><label>Zona horaria<select defaultValue="America/Guayaquil"><option>America/Guayaquil</option></select></label></div><button className="button button-dark" onClick={handleAction}>Guardar configuración</button></article><article className="panel-card services-card"><div className="panel-heading"><div><h2>Servicios y precios</h2><p>Catálogo visible al registrar una venta</p></div><Scissors size={18}/></div>{seed.Configuración.slice(0,3).map(row=><div className="service-line" key={row.time}><span><b>{row.primary}</b><small>{row.secondary}</small></span><strong>{row.amount}</strong></div>)}</article></section>}
     {key !== 'Reportes' && key !== 'Configuración' && <section className="panel-card data-panel">
       <div className="panel-heading table-panel-heading"><div><h2>{key === 'Agenda' ? 'Agenda del día' : key === 'Ventas' ? 'Movimientos recientes' : key === 'Productos' ? 'Inventario' : key === 'Barberos' ? 'Rendimiento del equipo' : key === 'Caja' ? 'Movimientos de caja' : key === 'Gastos' ? 'Gastos recientes' : 'Espacios y arrendatarios'}</h2><p>{key === 'Agenda' ? 'Gestiona turnos y citas de la sucursal' : key === 'Productos' ? 'Existencias y alertas de reposición' : 'Detalle del período seleccionado'}</p></div><button className="filter-button"><Filter size={14}/> Filtros <ChevronDown size={14}/></button></div>
-      <div className="table-tools"><label className="search-box"><Search size={15}/><input placeholder="Buscar..." value={query} onChange={event => setQuery(event.target.value)}/></label>{key === 'Productos' && <select className="filter-select" value={filter} onChange={event=>setFilter(event.target.value)}><option>Todos</option><option>Disponible</option><option>Stock bajo</option><option>Agotado</option></select>}{key === 'Agenda' && <select className="filter-select" value={filter} onChange={event=>setFilter(event.target.value)}><option>Todos</option><option>Confirmada</option><option>Pendiente</option></select>}<span className="results-count">{filteredRows.length} registros</span></div>
+      <div className="table-tools"><label className="search-box"><Search size={15}/><input placeholder="Buscar..." value={query} onChange={event => setQuery(event.target.value)}/></label>{key === 'Productos' && <select className="filter-select" value={filter} onChange={event=>setFilter(event.target.value)}><option>Todos</option><option>Disponible</option><option>Agotado</option></select>}{key === 'Agenda' && <select className="filter-select" value={filter} onChange={event=>setFilter(event.target.value)}><option>Todos</option><option>Confirmada</option><option>Pendiente</option></select>}<span className="results-count">{filteredRows.length} registros</span></div>
       <div className="table-scroll"><table><thead><tr>{header.map(item=><th key={item}>{item}</th>)}<th/></tr></thead><tbody>{filteredRows.map((row,index)=><tr key={`${row.primary}-${index}`}><td data-label={header[0]} className="table-time">{row.time}</td><td data-label={header[1]}><b className="table-primary">{row.primary}</b><small className="table-secondary">{row.secondary}</small></td><td data-label={header[2]}>{row.person}</td><td data-label={header[3]}><span className={`status-tag ${row.state.toLowerCase().replaceAll(' ','-')}`}>{row.state}</span></td><td data-label={header[4]} className="table-amount">{row.amount}</td><td data-label="Acción">{rowAction && <button className="row-action" onClick={()=>{const target=filteredRows[index]?.primary;setRows(rows.map(item=>item.primary===target?{...item,state:key==='Agenda'?'Confirmada':key==='Productos'?'Revisado':'Al día'}:item));setNotice('Estado actualizado en esta vista previa.')}}>{key==='Agenda'?'Confirmar':key==='Productos'?'Editar':'Cobrar'} <ArrowRight size={13}/></button>}</td></tr>)}{filteredRows.length===0&&<tr><td colSpan={6} className="no-results">No hay registros que coincidan con la búsqueda.</td></tr>}</tbody></table></div>
       <div className="table-footer"><span>Mostrando {filteredRows.length} de {rows.length} registros</span><div><button disabled>Anterior</button><button className="current-page">1</button><button>Siguiente</button></div></div>
     </section>}
-    {key === 'Caja' && <div className="cash-summary"><span><Banknote size={17}/> Efectivo esperado <b>$138,00</b></span><span><CreditCard size={17}/> Tarjeta y transferencias <b>$113,50</b></span><span><ArrowDownLeft size={17}/> Último movimiento <b>hace 3 min</b></span></div>}
+    {key === 'Caja' && <div className="cash-summary"><span><Banknote size={17}/> Efectivo esperado <b>$138,00</b></span><span><ArrowUpRight size={17}/> Transferencias <b>$113,50</b></span><span><ArrowDownLeft size={17}/> Último movimiento <b>hace 3 min</b></span></div>}
     <p className="module-footnote">{key === 'Productos' ? 'El inventario se ajusta al registrar compras, ventas o ajustes autorizados.' : key === 'Arriendos' ? 'Los cobros por arriendo se controlan aparte de las ventas del local.' : 'Vista de demostración. Los datos reales se conectarán después a Supabase.'}</p>
     {modalOpen && <div className="modal-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setModalOpen(false)}}><form className="modal-card" onSubmit={submitForm}><div className="modal-head"><div><div className="eyebrow">IMPERIUM STUDIO</div><h2>{action}</h2><p>Completa los datos para probar el flujo de esta pantalla.</p></div><button type="button" className="icon-button" onClick={()=>setModalOpen(false)} aria-label="Cerrar"><X size={19}/></button></div><label className="modal-field">{key==='Agenda'?'Nombre del cliente':key==='Productos'?'Nombre del producto':key==='Barberos'?'Nombre del barbero':key==='Arriendos'?'Nombre del espacio':'Descripción'}<input name="name" required placeholder={key==='Agenda'?'Ej. Andrés Morales':key==='Productos'?'Ej. Pomada mate':'Nombre'} /></label><div className="field-pair"><label className="modal-field">{key==='Agenda'?'Servicio':key==='Productos'?'Existencia inicial':key==='Arriendos'?'Arrendatario':'Detalle'}<input required placeholder={key==='Agenda'?'Corte clásico':'Ingresa un valor'} /></label><label className="modal-field">{key==='Agenda'?'Hora':key==='Productos'?'Precio de venta':'Valor'}<input name="amount" placeholder={key==='Agenda'?'10:30':'$0,00'} /></label></div><div className="modal-actions"><button type="button" className="button button-light" onClick={()=>setModalOpen(false)}>Cancelar</button><button type="submit" className="button button-dark"><Check size={15}/>Guardar en muestra</button></div></form></div>}
   </div>
