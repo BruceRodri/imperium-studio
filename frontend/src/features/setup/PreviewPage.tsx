@@ -4,13 +4,13 @@ import type { AppRole } from '../../lib/supabase/types'
 import { AuthContext, type AuthContextValue } from '../auth/auth-context'
 import { AppShell } from '../../components/layout/AppShell'
 import { DashboardPage } from '../dashboard/DashboardPage'
-import { ModulePage } from '../shared/ModulePage'
 import { DemoStoreProvider } from '../shared/demo-store'
 import { ServicesPage } from '../services/ServicesPage'
 import { SalesPage } from '../sales/SalesPage'
 import { ProductsPage } from '../products/ProductsPage'
 import { BarbersPage } from '../barbers/BarbersPage'
 import { AgendaPage } from '../agenda/AgendaPage'
+import { CashPage, ExpensesPage, RentalsPage, ReportsPage, SettingsPage } from '../admin/AdminPages'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
   const navigate = useNavigate()
@@ -41,11 +41,11 @@ export function PreviewPage() {
       <Route path="/productos" element={<ProductsPage />} />
       <Route path="/barberos" element={<BarbersPage />} />
       <Route path="/servicios" element={<ServicesPage />} />
-      <Route path="/caja" element={<ModulePage title="Caja" subtitle="Aperturas, cierres y métodos de pago" icon="wallet" />} />
-      <Route path="/gastos" element={<ModulePage title="Gastos" subtitle="Costos y comprobantes del local" icon="receipt" />} />
-      <Route path="/arriendos" element={<ModulePage title="Arriendos" subtitle="Espacios, cobros y pagos pendientes" icon="key" />} />
-      <Route path="/reportes" element={<ModulePage title="Reportes" subtitle="Resultados por período y categoría" icon="chart" />} />
-      <Route path="/configuracion" element={<ModulePage title="Configuración" subtitle="Sucursal, usuarios, servicios y permisos" icon="settings" />} />
+      <Route path="/caja" element={<CashPage />} />
+      <Route path="/gastos" element={<ExpensesPage />} />
+      <Route path="/arriendos" element={<RentalsPage />} />
+      <Route path="/reportes" element={<ReportsPage />} />
+      <Route path="/configuracion" element={<SettingsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </AppShell></PreviewFrame>
