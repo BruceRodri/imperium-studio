@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, ArrowUpRight, Crown, Scissors, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Crown, Eye, EyeOff, Scissors, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from './useAuth'
 
@@ -12,6 +12,7 @@ export function LoginPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const demoModeEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_MODE === 'true'
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -55,7 +56,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit} className="login-form">
           {firstAccess && <label>Nombre completo<input autoComplete="name" required value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Nombre del administrador" /></label>}
           <label>Correo electrónico<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} placeholder="nombre@correo.com" /></label>
-          <label>Contraseña<input type="password" autoComplete={firstAccess ? 'new-password' : 'current-password'} minLength={firstAccess ? 12 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={firstAccess ? 'Mínimo 12 caracteres' : 'Tu contraseña'} /></label>
+          <label>Contraseña<span className="password-input-wrap"><input type={showPassword ? 'text' : 'password'} autoComplete={firstAccess ? 'new-password' : 'current-password'} minLength={firstAccess ? 12 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={firstAccess ? 'Mínimo 12 caracteres' : 'Tu contraseña'} /><button type="button" className="password-toggle" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></span></label>
           {error && <div className="form-error" role="alert">{error}</div>}
           {success && <div className="login-success" role="status">{success}</div>}
           <button className="button button-dark button-full" disabled={submitting}>

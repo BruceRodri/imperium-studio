@@ -32,6 +32,7 @@ const barberLinks = [
   { to: '/agenda', label: 'Mi agenda', icon: CalendarDays },
   { to: '/ventas', label: 'Mis servicios y ventas', icon: Receipt },
   { to: '/productos', label: 'Productos disponibles', icon: Package },
+  { to: '/perfil', label: 'Mi perfil', icon: Users },
 ]
 
 function initials(name: string | undefined) {

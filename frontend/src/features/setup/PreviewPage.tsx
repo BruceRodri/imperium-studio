@@ -10,6 +10,7 @@ import { SalesPage } from '../sales/SalesPage'
 import { ProductsPage } from '../products/ProductsPage'
 import { BarbersPage } from '../barbers/BarbersPage'
 import { AgendaPage } from '../agenda/AgendaPage'
+import { ProfilePage } from '../auth/ProfilePage'
 import { CashPage, ExpensesPage, RentalsPage, ReportsPage, SettingsPage } from '../admin/AdminPages'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
@@ -39,6 +40,7 @@ export function PreviewPage() {
       <Route path="/agenda" element={<AgendaPage />} />
       <Route path="/ventas" element={<SalesPage />} />
       <Route path="/productos" element={<ProductsPage />} />
+      <Route path="/perfil" element={<ProfilePage />} />
       <Route path="/barberos" element={<BarbersPage />} />
       <Route path="/servicios" element={<ServicesPage />} />
       <Route path="/caja" element={<CashPage />} />

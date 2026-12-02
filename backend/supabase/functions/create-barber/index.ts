@@ -25,9 +25,10 @@ Deno.serve(async (request: Request) => {
     const branchId = String(body.branch_id || '')
     const fullName = String(body.full_name || '').trim()
     const email = String(body.email || '').trim().toLowerCase()
-    const password = String(body.password || '')
-    if (!branchId || !fullName || !email || password.length < 12) {
-      return respond({ error: 'Revisa sucursal, nombre, correo, contraseña (mínimo 12 caracteres).' }, 400)
+    const phone = String(body.phone || '').trim()
+    const normalizedPhone = phone.replace(/\D/g, '')
+    if (!branchId || !fullName || !email || normalizedPhone.length !== 10) {
+      return respond({ error: 'Revisa sucursal, nombre, correo y celular (debe tener 10 dígitos).' }, 400)
     }
 
     const adminClient = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
@@ -38,7 +39,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const { data: account, error: createError } = await adminClient.auth.admin.createUser({
-      email, password, email_confirm: true, user_metadata: { full_name: fullName },
+      email, password: normalizedPhone, email_confirm: true, user_metadata: { full_name: fullName, phone: normalizedPhone },
     })
     if (createError || !account.user) return respond({ error: createError?.message || 'No se pudo crear la cuenta.' }, 400)
 
@@ -48,6 +49,14 @@ Deno.serve(async (request: Request) => {
     if (insertError) {
       await adminClient.auth.admin.deleteUser(account.user.id)
       return respond({ error: insertError.message }, 400)
+    }
+    const { error: profileError } = await adminClient.from('profiles').upsert({
+      user_id: account.user.id, full_name: fullName, phone: normalizedPhone,
+    })
+    if (profileError) {
+      await adminClient.from('branch_memberships').delete().eq('branch_id', branchId).eq('user_id', account.user.id)
+      await adminClient.auth.admin.deleteUser(account.user.id)
+      return respond({ error: profileError.message }, 400)
     }
     return respond({ user_id: account.user.id, message: 'Cuenta de barbero creada.' }, 200)
   } catch (error) {
