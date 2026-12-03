@@ -9,18 +9,19 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'mercier-logo.png'],
       manifest: {
-        name: 'Imperium Studio',
-        short_name: 'Imperium',
-        description: 'Administración de barbería, agenda e inventario.',
+        name: 'Mercier Barberi',
+        short_name: 'Mercier',
+        description: 'Agenda, servicios y promociones de Mercier Barberi.',
+        lang: 'es',
         theme_color: '#17191b',
         background_color: '#f5f4f1',
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: '/pwa-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-          { src: '/pwa-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
+          { src: '/mercier-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/mercier-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
         ],
       },
       workbox: {

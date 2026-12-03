@@ -1,7 +1,7 @@
 import { useState, type PropsWithChildren } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
-  BarChart3, CalendarDays, ChevronDown, ClipboardList, KeyRound, LayoutDashboard,
+  BarChart3, CalendarDays, ChevronDown, ClipboardList, Eye, Gift, KeyRound, LayoutDashboard,
   LogOut, Menu, Package, Receipt, Scissors, Settings, Users, Wallet, X,
 } from 'lucide-react'
 import { useAuth } from '../../features/auth/useAuth'
@@ -16,8 +16,9 @@ const adminGroups = [
   ] },
   { heading: 'CATÁLOGO Y EQUIPO', links: [
     { to: '/productos', label: 'Productos', description: 'Precios y existencias', icon: Package },
-    { to: '/servicios', label: 'Servicios', description: 'Tarifas y duración', icon: Scissors },
+    { to: '/servicios', label: 'Servicios', description: 'Tarifas del catálogo', icon: Scissors },
     { to: '/barberos', label: 'Barberos', description: 'Accesos del equipo', icon: Users },
+    { to: '/promociones', label: 'Promociones', description: 'Ofertas y membresías', icon: Gift },
   ] },
   { heading: 'FINANZAS', links: [
     { to: '/caja', label: 'Caja', description: 'Abrir y cerrar turnos', icon: Wallet },
@@ -49,7 +50,7 @@ export function AppShell({ children }: PropsWithChildren) {
   const currentPath = preview ? (location.pathname.slice('/preview'.length) || '/') : location.pathname
   const demoQuery = preview ? `?role=${role}` : ''
   const linkTo = (to: string) => preview ? `/preview${to === '/' ? '' : to}${demoQuery}` : to
-  const title = currentPath === '/configuracion' ? 'Configuración' : links.find(link => link.to === currentPath)?.label ?? 'Imperium Studio'
+  const title = currentPath === '/configuracion' ? 'Configuración' : links.find(link => link.to === currentPath)?.label ?? 'Mercier Barberi'
   const displayName = session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || (role === 'admin' ? 'Administrador' : 'Mateo Rivera')
 
   return (
@@ -57,8 +58,8 @@ export function AppShell({ children }: PropsWithChildren) {
       {mobileOpen && <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMobileOpen(false)} />}
       <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
         <div className="sidebar-brand">
-          <span className="brand-mark"><Scissors size={21} /></span>
-          <span className="brand-name">IMPERIUM <i>STUDIO</i><small>BARBERÍA · UÑAS</small></span>
+          <img className="brand-logo" src="/mercier-logo.png" alt="" />
+          <span className="brand-name">MERCIER <i>BARBERI</i><small>BARBERÍA</small></span>
           <button className="icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú"><X size={19} /></button>
         </div>
         <div className="branch-switcher">
@@ -89,8 +90,8 @@ export function AppShell({ children }: PropsWithChildren) {
       <div className="main-column">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menú"><Menu size={21} /></button>
-          <div className="breadcrumb">Imperium Studio <span>/</span> <b>{title}</b></div>
-          <div className="topbar-right"><span className="status-pill"><i /> Sistema en línea</span><div className="avatar avatar-small">{initials(displayName)}</div></div>
+          <div className="breadcrumb">Mercier Barberi <span>/</span> <b>{title}</b></div>
+          <div className="topbar-right"><Link className="client-preview-link" to="/preview?role=client"><Eye size={15}/>Vista cliente</Link><span className="status-pill"><i /> Sistema en línea</span><div className="avatar avatar-small">{initials(displayName)}</div></div>
         </header>
         <main className="page-content">{children}</main>
       </div>

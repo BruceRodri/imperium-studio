@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Filter, Plus, Search, UserRound, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, ClipboardCopy, Clock3, Filter, Plus, Search, UserRound, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { useDemoStore, type DemoBarber, type DemoService } from '../shared/demo-store'
 import { addDaysInTimeZone, dateTimeInputInTimeZone, dateFromTimeZoneParts, partsInTimeZone, parseDateTimeInputInTimeZone, startOfDayInTimeZone, startOfMonthInTimeZone } from '../shared/time-zone'
@@ -8,12 +8,11 @@ import type { AppointmentStatus } from '../../lib/supabase/types'
 type Appointment = {
   id: string
   branch_id: string
-  barber_user_id: string
+  barber_user_id: string | null
   service_id: string
   customer_name: string
   customer_phone: string | null
   starts_at: string
-  ends_at: string
   status: AppointmentStatus
   notes: string | null
   serviceName: string
@@ -60,11 +59,10 @@ function buildDemoAppointments(barbers: DemoBarber[], services: DemoService[]): 
   return rows.map((item, index) => {
     const pickedService = service(item.service)
     const barberId = barberIds[item.barber % barberIds.length]
-    const duration = pickedService?.duration_minutes ?? 30
     return {
       id: `demo-appointment-${index + 1}`, branch_id: 'preview-branch', barber_user_id: barberId,
       service_id: pickedService?.id ?? '', customer_name: item.customer, customer_phone: item.phone,
-      starts_at: base(item.offset), ends_at: base(item.offset + duration), status: item.status, notes: null,
+      starts_at: base(item.offset), status: item.status, notes: null,
       serviceName: pickedService?.name ?? 'Corte clásico', servicePrice: Number(pickedService?.price ?? 12),
       barberName: barbers.find(barber => barber.id === barberId)?.name ?? 'Barbero',
     }
@@ -110,14 +108,14 @@ export function AgendaPage() {
     setLoading(true)
     setError('')
     let request = client.from('appointments')
-      .select('id,branch_id,barber_user_id,service_id,customer_name,customer_phone,starts_at,ends_at,status,notes')
+      .select('id,branch_id,barber_user_id,service_id,customer_name,customer_phone,starts_at,status,notes')
       .eq('branch_id', membership.branchId)
       .order('starts_at', { ascending: true })
       .limit(500)
     if (!admin) request = request.eq('barber_user_id', membership.userId)
     const [appointmentResult, serviceResult, membershipResult] = await Promise.all([
       request,
-      client.from('services').select('id,name,price,duration_minutes,is_active').eq('branch_id', membership.branchId),
+      client.from('services').select('id,name,price,is_active').eq('branch_id', membership.branchId),
       client.from('branch_memberships').select('user_id,is_active').eq('branch_id', membership.branchId).eq('role', 'barber'),
     ])
     if (appointmentResult.error) setError(appointmentResult.error.message)
@@ -144,7 +142,7 @@ export function AgendaPage() {
         status: item.status as AppointmentStatus,
         serviceName: service?.name ?? 'Servicio reservado',
         servicePrice: Number(service?.price ?? 0),
-        barberName: names.get(item.barber_user_id) ?? (memberMap.has(item.barber_user_id) ? 'Barbero' : 'Equipo'),
+        barberName: item.barber_user_id ? names.get(item.barber_user_id) ?? (memberMap.has(item.barber_user_id) ? 'Barbero' : 'Equipo') : 'Por asignar',
       }
     }))
     setLoading(false)
@@ -202,30 +200,40 @@ export function AgendaPage() {
     setSavingId('')
   }
 
+  async function copyBookingLink() {
+    if (!membership) return
+    const link = `${window.location.origin}/reservar/${membership.branchId}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setNotice('Enlace de reservas copiado. Compártelo con tus clientes.')
+    } catch {
+      setError(`Copia este enlace para compartir: ${link}`)
+    }
+  }
+
   async function createAppointment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!membership || !admin) return
     const form = new FormData(event.currentTarget)
     const customerName = String(form.get('customer') ?? '').trim()
     const customerPhone = String(form.get('phone') ?? '').trim()
-    const barberId = String(form.get('barber') ?? '')
+    const barberId = String(form.get('barber') ?? '') || null
     const serviceId = String(form.get('service') ?? '')
     const startsInput = String(form.get('starts_at') ?? '')
     const service = services.find(item => item.id === serviceId)
     const barber = barbers.find(item => item.id === barberId)
     const starts = parseDateTimeInputInTimeZone(startsInput, timeZone)
-    if (!customerName || !barber || !service || Number.isNaN(starts.getTime())) {
-      setError('Completa el cliente, barbero, servicio y horario.')
+    if (!customerName || (barberId && !barber) || !service || Number.isNaN(starts.getTime())) {
+      setError('Completa el cliente, servicio y horario.')
       return
     }
-    const ends = new Date(starts.getTime() + service.duration_minutes * 60_000)
     setSavingId('new')
     setError('')
     if (client) {
       const { error: insertError } = await client.from('appointments').insert({
         branch_id: membership.branchId, barber_user_id: barberId, service_id: serviceId,
         customer_name: customerName, customer_phone: customerPhone || null,
-        starts_at: starts.toISOString(), ends_at: ends.toISOString(), status: 'booked',
+        starts_at: starts.toISOString(), status: 'booked',
       })
       if (insertError) {
         setError(insertError.message)
@@ -237,8 +245,8 @@ export function AgendaPage() {
       const row: Appointment = {
         id: `demo-appointment-${Date.now()}`, branch_id: membership.branchId, barber_user_id: barberId,
         service_id: serviceId, customer_name: customerName, customer_phone: customerPhone || null,
-        starts_at: starts.toISOString(), ends_at: ends.toISOString(), status: 'booked', notes: null,
-        serviceName: service.name, servicePrice: Number(service.price), barberName: barber.name,
+        starts_at: starts.toISOString(), status: 'booked', notes: null,
+        serviceName: service.name, servicePrice: Number(service.price), barberName: barber?.name ?? 'Por asignar',
       }
       setAppointments(current => [...current, row].sort((a, b) => a.starts_at.localeCompare(b.starts_at)))
     }
@@ -258,7 +266,7 @@ export function AgendaPage() {
   return <div className="business-module">
     <div className="page-heading-row module-page-heading agenda-heading">
       <div><div className="eyebrow">OPERACIÓN DIARIA</div><h1>{admin ? 'Agenda' : 'Mi agenda'}</h1><p>{admin ? 'Organiza citas y confirma la disponibilidad de tu equipo.' : 'Confirma la llegada del cliente o registra si no asistió.'}</p></div>
-      {admin && <button className="button button-dark" onClick={() => { setError(''); setModalOpen(true) }}><Plus size={16}/>Nueva cita</button>}
+      {admin && <div className="service-actions"><button className="button button-light" onClick={() => void copyBookingLink()}><ClipboardCopy size={15}/>Compartir reservas</button><button className="button button-dark" onClick={() => { setError(''); setModalOpen(true) }}><Plus size={16}/>Nueva cita</button></div>}
     </div>
     {!client && <div className="preview-banner module-demo-banner"><b>DEMO DE AGENDA</b><span>Los cambios de esta vista previa no se guardan en Supabase.</span></div>}
     {notice && <div className="inline-notice"><Check size={15}/>{notice}<button type="button" onClick={() => setNotice('')} aria-label="Cerrar aviso"><X size={14}/></button></div>}
@@ -291,25 +299,24 @@ export function AgendaPage() {
         {visible.map(item => {
           const now = Date.now()
           const started = now >= new Date(item.starts_at).getTime()
-          const ended = now >= new Date(item.ends_at).getTime()
           const open = item.status === 'booked' || item.status === 'confirmed'
           const rowStatusLabel = !admin && item.status === 'booked' ? 'Agendada' : !admin && item.status === 'confirmed' ? 'Llegó' : statusLabels[item.status]
           return <tr key={item.id}>
-            <td data-label="Fecha y hora" className="agenda-date-cell"><b>{dateFormatter.format(new Date(item.starts_at))}</b><small><Clock3 size={12}/>{timeFormatter.format(new Date(item.starts_at))} – {timeFormatter.format(new Date(item.ends_at))}</small></td>
+            <td data-label="Fecha y hora" className="agenda-date-cell"><b>{dateFormatter.format(new Date(item.starts_at))}</b><small><Clock3 size={12}/>{timeFormatter.format(new Date(item.starts_at))}</small></td>
             <td data-label="Cliente y servicio"><b className="table-primary">{item.customer_name}</b><small className="table-secondary">{item.serviceName}{item.customer_phone ? ` · ${item.customer_phone}` : ''}</small>{item.notes && <small className="table-secondary">{item.notes}</small>}</td>
-            {admin && <td data-label="Barbero">{item.barberName}</td>}
+            {admin && <td data-label="Barbero">{open && !item.barber_user_id ? <select aria-label={`Asignar barbero a ${item.customer_name}`} className="filter-select" value="" disabled={savingId === item.id} onChange={async event => { const barberId = event.target.value; if (!client || !membership || !barberId) return; setSavingId(item.id); const { error: assignError } = await client.from('appointments').update({ barber_user_id: barberId }).eq('id', item.id).eq('branch_id', membership.branchId); if (assignError) setError(assignError.message); else { setNotice('Cita asignada al barbero.'); await reload() } setSavingId('') }}><option value="">Asignar barbero…</option>{barbers.map(barber=><option value={barber.id} key={barber.id}>{barber.name}</option>)}</select> : item.barberName}</td>}
             <td data-label="Estado"><span className={`status-tag agenda-status status-${item.status}`}>{rowStatusLabel}</span></td>
             <td data-label="Precio" className="table-amount">{money.format(item.servicePrice)}</td>
             <td data-label="Acciones"><div className="agenda-actions">
-              {!admin && item.status === 'booked' && started && !ended && <button type="button" className="agenda-action agenda-confirm" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'confirmed')}><Check size={13}/>Confirmar llegada</button>}
-              {!admin && item.status === 'booked' && ended && <button type="button" className="agenda-action agenda-no-show" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'no_show')}>No asistió</button>}
+              {!admin && item.status === 'booked' && started && <button type="button" className="agenda-action agenda-confirm" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'confirmed')}><Check size={13}/>Confirmar llegada</button>}
+              {!admin && item.status === 'booked' && started && <button type="button" className="agenda-action agenda-no-show" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'no_show')}>No asistió</button>}
               {!admin && item.status === 'booked' && !started && <span className="agenda-final-state">Esperando al cliente</span>}
               {!admin && item.status === 'confirmed' && <span className="agenda-final-state">Llegada confirmada</span>}
               {admin && open && item.status === 'booked' && <button type="button" className="agenda-action agenda-confirm" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'confirmed')}><Check size={13}/>Confirmar</button>}
               {admin && open && item.status === 'booked' && <button type="button" className="agenda-action agenda-decline" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'cancelled')}>Rechazar</button>}
               {admin && open && item.status === 'confirmed' && started && <button type="button" className="agenda-action agenda-confirm" disabled={savingId === item.id} onClick={() => void changeStatus(item, 'completed')}><Check size={13}/>Atendida</button>}
               {admin && open && item.status === 'confirmed' && <button type="button" className="agenda-action agenda-decline" disabled={savingId === item.id || started} onClick={() => void changeStatus(item, 'cancelled')}>Cancelar cita</button>}
-              {admin && open && <button type="button" className="agenda-action agenda-no-show" disabled={savingId === item.id || !ended} title={!ended ? 'Disponible cuando termine el horario de la cita' : undefined} onClick={() => void changeStatus(item, 'no_show')}>No asistió</button>}
+              {admin && open && <button type="button" className="agenda-action agenda-no-show" disabled={savingId === item.id || !started} title={!started ? 'Disponible desde la hora de la cita' : undefined} onClick={() => void changeStatus(item, 'no_show')}>No asistió</button>}
               {item.status === 'no_show' && <span className="agenda-final-state">{statusLabels.no_show}</span>}
               {item.status === 'cancelled' && <span className="agenda-final-state">{statusLabels.cancelled}</span>}
               {admin && item.status === 'completed' && <span className="agenda-final-state">{statusLabels.completed}</span>}
@@ -319,17 +326,17 @@ export function AgendaPage() {
         {loading && <tr><td colSpan={admin ? 6 : 5} className="no-results">Cargando citas…</td></tr>}
         {!loading && visible.length === 0 && <tr><td colSpan={admin ? 6 : 5} className="no-results">No hay citas que coincidan con estos filtros.</td></tr>}
       </tbody></table></div>
-      <div className="agenda-help"><CalendarDays size={15}/><span>{admin ? 'Administra las citas del equipo y revisa los resultados de cada turno.' : <>Confirma la llegada cuando el cliente esté presente. Si no se presenta, marca <b>No asistió</b> después de que termine la hora reservada.</>}</span></div>
+      <div className="agenda-help"><CalendarDays size={15}/><span>{admin ? 'Las citas con barbero elegido ocupan su horario; las demás esperan asignación.' : <>Confirma la llegada cuando el cliente esté presente. Si no se presenta, marca <b>No asistió</b> desde la hora reservada.</>}</span></div>
     </section>
 
     {modalOpen && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setModalOpen(false) }}><form className="modal-card agenda-modal" onSubmit={event => void createAppointment(event)}>
-      <div className="modal-head"><div><div className="eyebrow">AGENDA DEL EQUIPO</div><h2>Nueva cita</h2><p>El horario final se calcula según la duración del servicio.</p></div><button type="button" className="icon-button" onClick={() => setModalOpen(false)} aria-label="Cerrar"><X size={18}/></button></div>
+      <div className="modal-head"><div><div className="eyebrow">AGENDA DEL EQUIPO</div><h2>Nueva cita</h2><p>Elige el horario solicitado por el cliente.</p></div><button type="button" className="icon-button" onClick={() => setModalOpen(false)} aria-label="Cerrar"><X size={18}/></button></div>
       <label className="modal-field">Nombre del cliente<input name="customer" required placeholder="Ej. Andrés Morales" autoFocus/></label>
-      <div className="field-pair"><label className="modal-field">Teléfono (opcional)<input name="phone" type="tel" placeholder="09…"/></label><label className="modal-field">Barbero<select name="barber" className="modal-select" required defaultValue=""><option value="" disabled>Selecciona barbero</option>{barbers.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label></div>
-      <label className="modal-field">Servicio<select name="service" className="modal-select" required defaultValue=""><option value="" disabled>Selecciona servicio</option>{services.map(item => <option value={item.id} key={item.id}>{item.name} · {item.duration_minutes} min</option>)}</select></label>
-      <label className="modal-field">Fecha y hora<input name="starts_at" type="datetime-local" min={dateTimeInputInTimeZone(new Date(), timeZone)} defaultValue={dateTimeInputInTimeZone(new Date(Date.now() + 60 * 60_000), timeZone)} required/></label>
-      {(!services.length || !barbers.length) && <p className="agenda-form-hint">Primero necesitas al menos un servicio activo y un barbero activo en esta sucursal.</p>}
-      <div className="modal-actions"><button type="button" className="button button-light" onClick={() => setModalOpen(false)}>Cancelar</button><button className="button button-dark" disabled={savingId === 'new' || !services.length || !barbers.length}><UserRound size={15}/>{savingId === 'new' ? 'Guardando…' : 'Crear cita'}</button></div>
+      <div className="field-pair"><label className="modal-field">Teléfono (opcional)<input name="phone" type="tel" placeholder="09…"/></label><label className="modal-field">Barbero<select name="barber" className="modal-select" defaultValue=""><option value="">Por asignar</option>{barbers.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label></div>
+      <label className="modal-field">Servicio<select name="service" className="modal-select" required defaultValue=""><option value="" disabled>Selecciona servicio</option>{services.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+      <label className="modal-field">Fecha y hora<input name="starts_at" type="datetime-local" step="1800" min={dateTimeInputInTimeZone(new Date(), timeZone)} defaultValue={dateTimeInputInTimeZone(new Date(Date.now() + 60 * 60_000), timeZone)} required/></label>
+      {!services.length && <p className="agenda-form-hint">Primero necesitas al menos un servicio activo en esta sucursal.</p>}
+      <div className="modal-actions"><button type="button" className="button button-light" onClick={() => setModalOpen(false)}>Cancelar</button><button className="button button-dark" disabled={savingId === 'new' || !services.length}><UserRound size={15}/>{savingId === 'new' ? 'Guardando…' : 'Crear cita'}</button></div>
     </form></div>}
   </div>
 }

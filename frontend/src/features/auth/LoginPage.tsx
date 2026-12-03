@@ -48,7 +48,7 @@ export function LoginPage() {
 
   return (
     <main className="login-screen">
-      <div className="login-brand"><span className="brand-mark"><Scissors size={23} /></span><span>IMPERIUM <i>STUDIO</i></span></div>
+      <div className="login-brand"><img className="brand-logo" src="/mercier-logo.png" alt=""/><span>MERCIER <i>BARBERI</i></span></div>
       <section className="login-card">
         <div className="eyebrow"><ShieldCheck size={14} /> ACCESO DEL EQUIPO</div>
         <h1>{firstAccess ? 'Activa el primer acceso' : 'Bienvenido de vuelta'}</h1>

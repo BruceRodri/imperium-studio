@@ -28,7 +28,7 @@ export function SalesPage(){
   const branchId=membership.branchId
   const [saleResult,serviceResult,productResult,memberResult]=await Promise.all([
    loadAllRows<RecordRow>((from,to)=>client.from('sales').select('id,customer_name,total_amount,status,created_at,sale_items!inner(item_name,item_type,quantity,line_total,barber_user_id),sale_payments(method)').eq('branch_id',branchId).eq('status','completed').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,to)),
-   loadAllRows<DemoService>((from,to)=>client.from('services').select('id,name,price,duration_minutes,is_active').eq('branch_id',branchId).eq('is_active',true).order('name').range(from,to)),
+   loadAllRows<DemoService>((from,to)=>client.from('services').select('id,name,price,is_active').eq('branch_id',branchId).eq('is_active',true).order('name').range(from,to)),
    loadAllRows<DemoProduct>((from,to)=>client.from('products').select('id,name,sale_price,stock_on_hand,is_active').eq('branch_id',branchId).eq('is_active',true).order('name').range(from,to)),
    loadAllRows<{user_id:string}>((from,to)=>client.from('branch_memberships').select('user_id').eq('branch_id',branchId).eq('role','barber').eq('is_active',true).order('user_id').range(from,to)),
   ])

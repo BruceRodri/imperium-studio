@@ -12,6 +12,8 @@ import { ProductsPage } from '../features/products/ProductsPage'
 import { BarbersPage } from '../features/barbers/BarbersPage'
 import { FirstAdminSetupPage } from '../features/setup/FirstAdminSetupPage'
 import { AgendaPage } from '../features/agenda/AgendaPage'
+import { PublicBookingPage } from '../features/booking/PublicBookingPage'
+import { PromotionsPage } from '../features/promotions/PromotionsPage'
 import { CashPage, ExpensesPage, RentalsPage, ReportsPage, SettingsPage } from '../features/admin/AdminPages'
 
 function ProtectedApp() {
@@ -27,6 +29,7 @@ function ProtectedApp() {
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/agenda" element={<AgendaPage />} />
+        <Route path="/promociones" element={<PromotionsPage />} />
         <Route path="/ventas" element={<SalesPage />} />
         <Route path="/productos" element={<ProductsPage />} />
         <Route path="/barberos" element={<BarbersPage />} />
@@ -45,10 +48,10 @@ function ProtectedApp() {
 
 export function App() {
   const { client, session } = useAuth()
-  const demoModeEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_MODE === 'true'
   return (
     <Routes>
-      {demoModeEnabled && <Route path="/preview/*" element={<PreviewPage />} />}
+      <Route path="/preview/*" element={<PreviewPage />} />
+      <Route path="/reservar/:branchId" element={<PublicBookingPage />} />
       <Route path="/login" element={client ? (session ? <Navigate to="/" replace /> : <LoginPage />) : <Navigate to="/" replace />} />
       <Route path="*" element={<ProtectedApp />} />
     </Routes>

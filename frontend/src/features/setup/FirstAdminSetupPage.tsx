@@ -12,9 +12,15 @@ export function FirstAdminSetupPage() {
     if (!client) return
     setError('')
     setSaving(true)
-    const { error: setupError } = await client.rpc('bootstrap_initial_admin', { p_full_name: name.trim() })
+    const { data: branchId, error: setupError } = await client.rpc('bootstrap_initial_admin', { p_full_name: name.trim() })
     if (setupError) {
       setError(setupError.message)
+      setSaving(false)
+      return
+    }
+    const { error: renameError } = await client.from('branches').update({ name: 'Mercier Barberi' }).eq('id', branchId)
+    if (renameError) {
+      setError(`Se activó el acceso, pero no se pudo actualizar el nombre de la sucursal: ${renameError.message}`)
       setSaving(false)
       return
     }
@@ -22,7 +28,7 @@ export function FirstAdminSetupPage() {
   }
 
   return <main className="login-screen first-admin-screen">
-    <div className="login-brand"><span className="brand-mark"><ShieldCheck size={23} /></span><span>IMPERIUM <i>STUDIO</i></span></div>
+    <div className="login-brand"><img className="brand-logo" src="/mercier-logo.png" alt=""/><span>MERCIER <i>BARBERI</i></span></div>
     <section className="login-card first-admin-card">
       <div className="eyebrow"><ShieldCheck size={14} /> CONFIGURACIÓN INICIAL</div>
       <h1>Activa tu sucursal</h1>

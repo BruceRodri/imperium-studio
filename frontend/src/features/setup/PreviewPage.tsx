@@ -1,4 +1,4 @@
-import { useMemo, useState, type PropsWithChildren } from 'react'
+import { useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom'
 import type { AppRole } from '../../lib/supabase/types'
 import { AuthContext, type AuthContextValue } from '../auth/auth-context'
@@ -10,8 +10,12 @@ import { SalesPage } from '../sales/SalesPage'
 import { ProductsPage } from '../products/ProductsPage'
 import { BarbersPage } from '../barbers/BarbersPage'
 import { AgendaPage } from '../agenda/AgendaPage'
+import { PromotionsPage } from '../promotions/PromotionsPage'
+import { PublicBookingPage } from '../booking/PublicBookingPage'
 import { ProfilePage } from '../auth/ProfilePage'
 import { CashPage, ExpensesPage, RentalsPage, ReportsPage, SettingsPage } from '../admin/AdminPages'
+
+type PreviewRole = AppRole | 'client'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
   const navigate = useNavigate()
@@ -28,16 +32,20 @@ function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) 
 
 export function PreviewPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [role, setRole] = useState<AppRole>(() => searchParams.get('role') === 'barber' ? 'barber' : 'admin')
-  function changeRole(nextRole: AppRole) {
+  const requestedRole = searchParams.get('role')
+  const [role, setRole] = useState<PreviewRole>(() => requestedRole === 'barber' ? 'barber' : requestedRole === 'client' ? 'client' : 'admin')
+  useEffect(() => setRole(requestedRole === 'barber' ? 'barber' : requestedRole === 'client' ? 'client' : 'admin'), [requestedRole])
+  function changeRole(nextRole: PreviewRole) {
     setRole(nextRole)
     setSearchParams({ role: nextRole }, { replace: true })
   }
+  if (role === 'client') return <PublicBookingPage preview />
   return <PreviewFrame role={role}><AppShell>
-    <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>changeRole(event.target.value as AppRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option></select></label></div>
+    <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>changeRole(event.target.value as PreviewRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option><option value="client">Cliente</option></select></label></div>
     <Routes>
       <Route path="/" element={<DashboardPage preview />} />
       <Route path="/agenda" element={<AgendaPage />} />
+      <Route path="/promociones" element={<PromotionsPage />} />
       <Route path="/ventas" element={<SalesPage />} />
       <Route path="/productos" element={<ProductsPage />} />
       <Route path="/perfil" element={<ProfilePage />} />
