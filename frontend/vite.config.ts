@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'mercier-logo.png'],
+      includeAssets: ['mercier-logo.png', 'mercier-icon-192.png', 'mercier-icon-512.png'],
       manifest: {
         name: 'Mercier Barberi',
         short_name: 'Mercier',

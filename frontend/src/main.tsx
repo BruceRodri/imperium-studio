@@ -6,6 +6,7 @@ import { AuthProvider } from './features/auth/AuthProvider'
 import './styles/index.css'
 import './styles/mercier.css'
 import './styles/login-demo.css'
+import './styles/storefront.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

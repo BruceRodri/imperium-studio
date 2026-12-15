@@ -1,4 +1,4 @@
-# Imperium Studio
+# Mercier Barberi
 
 El repositorio está separado en dos carpetas principales:
 
@@ -31,7 +31,7 @@ El usuario de prueba compartido está en [`users.md`](users.md).
 
 ## Despliegue automático desde `main`
 
-Sube los cambios directamente a `main`. Cada push compila el frontend, aplica las migraciones y despliega `create-barber` en Supabase, y publica el frontend en Vercel. Si faltan secrets de despliegue, compila el frontend, deja una advertencia y omite Supabase/Vercel hasta que estén configurados.
+Sube los cambios directamente a `main`. Cada push compila el frontend, aplica las migraciones y publica en Supabase las funciones `create-admin`, `create-barber` y `manage-barber`, y despliega el frontend en Vercel. También configura Auth para confirmar automáticamente cuentas nuevas y conservar las URL de redirección existentes. Si faltan secrets de despliegue, compila el frontend, deja una advertencia y omite Supabase/Vercel hasta que estén configurados.
 
 En **GitHub → Settings → Secrets and variables → Actions**, configura estos repository secrets:
 

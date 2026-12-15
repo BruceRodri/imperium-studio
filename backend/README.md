@@ -4,7 +4,9 @@ La infraestructura de Supabase como código está en `backend/supabase/`:
 
 - `config.toml`: proyecto local, API, Auth y puertos.
 - `migrations/`: esquema, funciones SQL y políticas RLS.
+- `functions/create-admin/`: Edge Function para crear administradores con validación de permisos.
 - `functions/create-barber/`: Edge Function para crear cuentas de barberos con verificación de sesión y rol administrador.
+- `functions/manage-barber/`: Edge Function para actualizar y administrar cuentas del equipo con validación de permisos.
 - `seed.sql`: datos opcionales para desarrollo local.
 
 ## Desarrollo local
@@ -35,10 +37,12 @@ El reset aplica las migraciones y carga `seed.sql` si contiene datos. La app loc
    pnpm supabase:push
    ```
 
-4. Despliega el alta de barberos cuando vayas a usar esa función:
+4. Despliega las funciones de administración del equipo cuando vayas a usarlas:
 
    ```powershell
+   pnpm exec supabase --workdir ../backend functions deploy create-admin
    pnpm supabase:deploy-create-barber
+   pnpm exec supabase --workdir ../backend functions deploy manage-barber
    ```
 
 La app usa `@supabase/supabase-js` para Auth y consultas. Servicios, ventas, productos, membresías y barberos consumen tablas y RPC protegidas por RLS. Para registrar el primer administrador, crea el usuario en Authentication y asígnale su membresía `admin` desde SQL Editor con acceso al Dashboard; no se exponen claves privilegiadas en el cliente.

@@ -26,9 +26,8 @@ Deno.serve(async (request: Request) => {
     const fullName = String(body.full_name || '').trim()
     const email = String(body.email || '').trim().toLowerCase()
     const phone = String(body.phone || '').trim()
-    const normalizedPhone = phone.replace(/\D/g, '')
-    if (!branchId || !fullName || !email || normalizedPhone.length !== 10) {
-      return respond({ error: 'Revisa sucursal, nombre, correo y celular (debe tener 10 dígitos).' }, 400)
+    if (!branchId || !fullName || !email || !/^\d{10}$/.test(phone)) {
+      return respond({ error: 'Revisa sucursal, nombre, correo y celular (exactamente 10 dígitos, solo números).' }, 400)
     }
 
     const adminClient = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
@@ -39,7 +38,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const { data: account, error: createError } = await adminClient.auth.admin.createUser({
-      email, password: normalizedPhone, email_confirm: true, user_metadata: { full_name: fullName, phone: normalizedPhone },
+      email, password: phone, email_confirm: true, user_metadata: { full_name: fullName, phone },
     })
     if (createError || !account.user) return respond({ error: createError?.message || 'No se pudo crear la cuenta.' }, 400)
 
@@ -51,7 +50,7 @@ Deno.serve(async (request: Request) => {
       return respond({ error: insertError.message }, 400)
     }
     const { error: profileError } = await adminClient.from('profiles').upsert({
-      user_id: account.user.id, full_name: fullName, phone: normalizedPhone,
+      user_id: account.user.id, full_name: fullName, phone, must_change_password: true,
     })
     if (profileError) {
       await adminClient.from('branch_memberships').delete().eq('branch_id', branchId).eq('user_id', account.user.id)

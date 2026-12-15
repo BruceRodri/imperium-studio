@@ -6,9 +6,9 @@
 
 body { background: var(--mercier-paper); }
 .sidebar-brand { gap: 11px; padding-bottom: 25px; }
-.brand-logo { width: 48px; height: 48px; flex: 0 0 auto; object-fit: cover; border: 1px solid #c8ad7e; border-radius: 50%; }
+.brand-logo { width: 48px; height: 48px; flex: 0 0 auto; object-fit: cover; border-radius: 50%; }
 .login-brand .brand-logo { width: 42px; height: 42px; }
-.mercier-setup-logo { display: block; width: 84px; height: 84px; object-fit: cover; border: 1px solid #c8ad7e; border-radius: 50%; }
+.mercier-setup-logo { display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 50%; }
 .brand-name { letter-spacing: .16em; font-size: 12px; }
 .brand-name i { color: var(--mercier-gold); }
 .button { border-radius: 7px; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
@@ -33,6 +33,9 @@ body { background: var(--mercier-paper); }
 .promotion-inactive { opacity: .66; }
 .promotion-empty { grid-column: 1 / -1; min-height: 210px; }
 .promotion-footnote { margin-top: 18px; color: #7f827f; font-size: 11px; }
+.admin-creation-card > .button { margin-top: auto; align-self: flex-start; }
+.settings-grid { align-items: stretch; }
+.sidebar .side-nav { flex: 0 0 auto; }
 .public-booking-page { min-height: 100vh; padding: 32px 20px 18px; color: #292c2b; }
 .customer-preview-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1040px); margin: 0 auto 20px; padding: 11px 14px; border: 1px solid #e6ddcb; border-radius: 9px; background: #fbf8f1; }
 .customer-preview-banner span { display: grid; gap: 3px; }
@@ -50,6 +53,10 @@ body { background: var(--mercier-paper); }
 .public-form { display: grid; gap: 14px; margin-top: 18px; }
 .public-form label { display: grid; gap: 6px; color: #565b58; font-size: 11px; font-weight: 600; }
 .public-form input, .public-form select { min-height: 43px; }
+.live-admin-notice { position: fixed; z-index: 80; top: 78px; right: 24px; display: flex; align-items: center; gap: 14px; max-width: min(440px, calc(100vw - 32px)); padding: 13px 15px; border: 1px solid #d8d1c3; border-radius: 10px; background: #fff; box-shadow: 0 12px 36px #1d211f20; color: #343736; font-size: 13px; }
+.live-admin-notice a { color: #806c43; font-weight: 700; white-space: nowrap; }
+.live-admin-notice button { display: grid; place-items: center; border: 0; background: transparent; color: #777; cursor: pointer; }
+@media (max-width: 720px) { .live-admin-notice { top: 68px; right: 16px; } }
 .public-form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .public-submit { min-height: 45px; margin-top: 2px; font-size: 13px; }
 .public-form-note { display: flex; align-items: center; gap: 7px; margin: -5px 0 0; color: #858984; font-size: 10px; }
@@ -77,3 +84,17 @@ body { background: var(--mercier-paper); }
 @media (max-width: 430px) {
   .public-form-pair { grid-template-columns: 1fr; gap: 14px; }
 }
+
+.cash-start-gate { max-width: 620px; margin: 12vh auto 0; padding: 30px; }
+.cash-start-gate h1 { margin: 12px 0 8px; color: #303431; font-size: 24px; letter-spacing: -.035em; }
+.cash-start-gate p { margin: 0 0 20px; color: #747a76; font-size: 13px; line-height: 1.7; }
+.cash-result-positive { color: #52745a; font-weight: 700; }
+.cash-result-negative { color: #a04e43; font-weight: 700; }
+.cash-result-even { color: #727876; font-weight: 600; }
+.password-reminder { display:flex; align-items:center; gap:12px; margin:14px 22px 0; padding:12px 15px; border:1px solid #e7dfcf; border-radius:6px; background:#fbf8f1; color:#8a7451; }
+.password-reminder>span { display:grid; gap:3px; flex:1; }
+.password-reminder b { color:#5f5545; font-size:11px; }
+.password-reminder small { color:#797873; font-size:10px; line-height:1.4; }
+.password-reminder a { color:#66563c; font-size:10px; font-weight:700; text-decoration:underline; white-space:nowrap; }
+@media (max-width: 600px) { .cash-start-gate { margin-top: 4vh; padding: 22px; } }
+@media (max-width: 600px) { .password-reminder { align-items:flex-start; margin:10px 12px 0; padding:11px; flex-wrap:wrap; } .password-reminder a { margin-left:29px; } }

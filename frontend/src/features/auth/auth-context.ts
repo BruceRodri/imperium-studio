@@ -8,6 +8,7 @@ export type AuthContextValue = {
   loading: boolean
   session: Session | null
   membership: BranchMembership | null
+  mustChangePassword: boolean
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
 }

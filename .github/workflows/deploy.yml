@@ -78,13 +78,13 @@ jobs:
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/auth")
           redirects=$(jq -r '.uri_allow_list // ""' <<< "$current")
-          for url in "https://imperium-studio-ebon.vercel.app/**" "http://localhost:5173/**" "http://127.0.0.1:5173/**"; do
+          for url in "https://mercier-barberi.vercel.app/**" "https://imperium-studio-ebon.vercel.app/**" "http://localhost:5173/**" "http://127.0.0.1:5173/**"; do
             if [[ ",$redirects," != *",$url,"* ]]; then
               redirects="${redirects:+$redirects,}$url"
             fi
           done
-          payload=$(jq -n --arg site_url "https://imperium-studio-ebon.vercel.app" --arg uri_allow_list "$redirects" \
-            '{site_url:$site_url,uri_allow_list:$uri_allow_list}')
+          payload=$(jq -n --arg site_url "https://mercier-barberi.vercel.app" --arg uri_allow_list "$redirects" \
+            '{site_url:$site_url,uri_allow_list:$uri_allow_list,mailer_autoconfirm:true}')
           curl --fail --silent --show-error -o /dev/null -X PATCH \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             -H "Content-Type: application/json" \
@@ -92,14 +92,16 @@ jobs:
             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/auth"
           echo "Supabase Auth production and local redirect URLs configured."
 
-      - name: Deploy Supabase function
+      - name: Deploy Supabase functions
         if: steps.deployment-secrets.outputs.configured == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-        run: >-
-          pnpm --dir frontend exec supabase --workdir ../backend functions deploy
-          create-barber --project-ref "$SUPABASE_PROJECT_REF" --use-api
+        run: |
+          for function in create-admin create-barber manage-barber; do
+            pnpm --dir frontend exec supabase --workdir ../backend functions deploy \
+              "$function" --project-ref "$SUPABASE_PROJECT_REF" --use-api
+          done
 
       - name: Pull Vercel production settings
         if: steps.deployment-secrets.outputs.configured == 'true'

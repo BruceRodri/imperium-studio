@@ -9,7 +9,7 @@ export type DemoCashSession = { id: string; opened_at: string; opening_amount: n
 export type DemoCashPayment = { id: string; method: string; amount: number; created_at: string }
 export type DemoExpense = { id: string; category: string; description: string; amount: number; spent_at: string; payment_method: string | null }
 export type DemoSpace = { id: string; name: string; monthly_rent: number; is_active: boolean }
-export type DemoTenant = { id: string; space_id: string; full_name: string; phone: string | null; is_active: boolean }
+export type DemoTenant = { id: string; space_id: string; full_name: string; phone: string | null; is_active: boolean; monthly_rent?: number; start_date?: string; end_date?: string | null }
 export type DemoCharge = { id: string; tenant_id: string; period: string; amount: number; due_date: string; status: string }
 export type DemoRentPayment = { id: string; charge_id: string; amount: number; paid_at: string; method: string }
 export type DemoBranch = { id: string; name: string; address: string | null; phone: string | null; timezone: string; currency: string }
@@ -69,13 +69,13 @@ export function DemoStoreProvider({ children }: PropsWithChildren) {
     { id: 'demo-space-nails', name: 'Cabina de uñas', monthly_rent: 220, is_active: true },
   ])
   const [tenants, setTenants] = useState<DemoTenant[]>([
-    { id: 'demo-tenant-diego', space_id: 'demo-space-chair', full_name: 'Diego Pérez', phone: '099 123 4567', is_active: true },
+    { id: 'demo-tenant-diego', space_id: 'demo-space-chair', full_name: 'Diego Pérez', phone: '099 123 4567', is_active: true, monthly_rent: 180, start_date: today },
   ])
   const [charges, setCharges] = useState<DemoCharge[]>([
     { id: 'demo-charge-current', tenant_id: 'demo-tenant-diego', period: `${month}-01`, amount: 180, due_date: today, status: 'pending' },
   ])
   const [rentPayments, setRentPayments] = useState<DemoRentPayment[]>([])
-  const [branch, setBranch] = useState<DemoBranch>({ id: 'preview-branch', name: 'Sucursal principal', address: 'Quito, Ecuador', phone: '', timezone: 'America/Guayaquil', currency: 'USD' })
+  const [branch, setBranch] = useState<DemoBranch>({ id: 'preview-branch', name: 'Mercier Barberi', address: 'Quito, Ecuador', phone: '', timezone: 'America/Guayaquil', currency: 'USD' })
   return <StoreContext.Provider value={{ services, setServices, products, setProducts, sales, setSales, barbers, setBarbers, cashSessions, setCashSessions, cashPayments, setCashPayments, expenses, setExpenses, spaces, setSpaces, tenants, setTenants, charges, setCharges, rentPayments, setRentPayments, branch, setBranch }}>{children}</StoreContext.Provider>
 }
 

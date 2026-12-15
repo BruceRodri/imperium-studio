@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type PropsWithChildren } from 'react'
-import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { AppRole } from '../../lib/supabase/types'
 import { AuthContext, type AuthContextValue } from '../auth/auth-context'
 import { AppShell } from '../../components/layout/AppShell'
@@ -15,6 +15,25 @@ import { PublicBookingPage } from '../booking/PublicBookingPage'
 import { ProfilePage } from '../auth/ProfilePage'
 import { CashPage, ExpensesPage, RentalsPage, ReportsPage, SettingsPage } from '../admin/AdminPages'
 
+function PreviewDashboardPage() { return <DashboardPage preview /> }
+const previewPages = {
+  '/': PreviewDashboardPage,
+  '/agenda': AgendaPage,
+  '/promociones': PromotionsPage,
+  '/ventas': SalesPage,
+  '/productos': ProductsPage,
+  '/perfil': ProfilePage,
+  '/barberos': BarbersPage,
+  '/servicios': ServicesPage,
+  '/caja': CashPage,
+  '/gastos': ExpensesPage,
+  '/arriendos': RentalsPage,
+  '/reportes': ReportsPage,
+  '/configuracion': SettingsPage,
+}
+type PreviewPath = keyof typeof previewPages
+const isPreviewPath = (path: string): path is PreviewPath => Object.prototype.hasOwnProperty.call(previewPages, path)
+
 type PreviewRole = AppRole | 'client'
 
 function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) {
@@ -23,7 +42,8 @@ function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) 
     client: null,
     loading: false,
     session: null,
-    membership: { branchId: 'preview-branch', branchName: 'Sucursal principal', timezone: 'America/Guayaquil', role, userId: role === 'barber' ? 'preview-barber-mateo' : 'preview-admin' },
+    mustChangePassword: false,
+    membership: { branchId: 'preview-branch', branchName: 'Mercier Barberi', timezone: 'America/Guayaquil', role, userId: role === 'barber' ? 'preview-barber-mateo' : 'preview-admin' },
     signIn: async () => {},
     signOut: async () => { navigate('/login', { replace: true }) },
   }), [navigate, role])
@@ -32,31 +52,30 @@ function PreviewFrame({ role, children }: PropsWithChildren<{ role: AppRole }>) 
 
 export function PreviewPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const activePath = location.pathname.replace(/^\/preview/, '').replace(/\/$/, '') || '/'
   const requestedRole = searchParams.get('role')
   const [role, setRole] = useState<PreviewRole>(() => requestedRole === 'barber' ? 'barber' : requestedRole === 'client' ? 'client' : 'admin')
+  const [visitedPaths, setVisitedPaths] = useState(() => new Set([activePath]))
   useEffect(() => setRole(requestedRole === 'barber' ? 'barber' : requestedRole === 'client' ? 'client' : 'admin'), [requestedRole])
+  useEffect(() => {
+    setVisitedPaths(current => current.has(activePath) ? current : new Set(current).add(activePath))
+  }, [activePath])
   function changeRole(nextRole: PreviewRole) {
     setRole(nextRole)
     setSearchParams({ role: nextRole }, { replace: true })
   }
   if (role === 'client') return <PublicBookingPage preview />
+  if (!isPreviewPath(activePath)) return <Navigate to={`/preview?role=${role}`} replace />
+  const pagePaths = [...visitedPaths].filter(isPreviewPath)
   return <PreviewFrame role={role}><AppShell>
     <div className="preview-banner"><b>VISTA PREVIA</b><span>Datos de muestra; los cambios no se guardan en Supabase.</span><label>Vista de <select value={role} onChange={event=>changeRole(event.target.value as PreviewRole)}><option value="admin">Administrador</option><option value="barber">Barbero</option><option value="client">Cliente</option></select></label></div>
-    <Routes>
-      <Route path="/" element={<DashboardPage preview />} />
-      <Route path="/agenda" element={<AgendaPage />} />
-      <Route path="/promociones" element={<PromotionsPage />} />
-      <Route path="/ventas" element={<SalesPage />} />
-      <Route path="/productos" element={<ProductsPage />} />
-      <Route path="/perfil" element={<ProfilePage />} />
-      <Route path="/barberos" element={<BarbersPage />} />
-      <Route path="/servicios" element={<ServicesPage />} />
-      <Route path="/caja" element={<CashPage />} />
-      <Route path="/gastos" element={<ExpensesPage />} />
-      <Route path="/arriendos" element={<RentalsPage />} />
-      <Route path="/reportes" element={<ReportsPage />} />
-      <Route path="/configuracion" element={<SettingsPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <div className="workspace-pages">
+      {pagePaths.map(path => {
+        const Page = previewPages[path]
+        const active = activePath === path
+        return <div key={path} className="workspace-page" style={{ display: active ? 'contents' : 'none' }} aria-hidden={!active}><Page /></div>
+      })}
+    </div>
   </AppShell></PreviewFrame>
 }

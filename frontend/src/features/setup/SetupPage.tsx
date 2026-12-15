@@ -1,5 +1,4 @@
 import { ArrowUpRight, Database, KeyRound, Smartphone } from 'lucide-react'
-import { Link } from 'react-router-dom'
 
 export function SetupPage() {
   return (
@@ -14,7 +13,6 @@ export function SetupPage() {
         <div><span><Smartphone size={18} /></span><b>3. Instalar y usar</b><small>Desde el navegador del celular o computadora.</small></div>
       </div>
       <a className="button button-dark" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Abrir Supabase <ArrowUpRight size={16} /></a>
-      {import.meta.env.DEV && <Link className="button preview-button" to="/preview">Ver vista previa de la interfaz <ArrowUpRight size={16} /></Link>}
       <p className="setup-footnote">No se muestran datos de prueba como si fueran datos reales.</p>
     </main>
   )
