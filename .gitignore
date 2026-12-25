@@ -9,6 +9,7 @@
 .env
 .env.*
 !.env.example
+/users.md
 
 # Deployment
 .vercel/
@@ -26,6 +27,3 @@ Thumbs.db
 
 # Private working attachments
 .codex-attachments/
-
-# Shared frontend env template only; replace placeholders locally before use
-!frontend/.env
