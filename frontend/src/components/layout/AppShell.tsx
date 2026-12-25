@@ -7,7 +7,6 @@ import {
 import { useAuth } from '../../features/auth/useAuth'
 import type { AppRole } from '../../lib/supabase/types'
 import { PwaUpdateNotice } from './PwaUpdateNotice'
-import { dateKeyInTimeZone } from '../../features/shared/time-zone'
 
 const adminGroups = [
   { heading: 'OPERACIÓN DIARIA', links: [
@@ -57,8 +56,6 @@ export function AppShell({ children }: PropsWithChildren) {
   const linkTo = (to: string) => preview ? `/preview${to === '/' ? '' : to}${demoQuery}` : to
   const title = currentPath === '/configuracion' ? 'Configuración' : links.find(link => link.to === currentPath)?.label ?? 'Mercier Barberi'
   const displayName = session?.user.user_metadata?.full_name || session?.user.email?.split('@')[0] || (role === 'admin' ? 'Administrador' : 'Mateo Rivera')
-  const [cashGate, setCashGate] = useState<'checking' | 'open' | 'closed' | 'overdue' | 'error'>('checking')
-  const [cashGateError, setCashGateError] = useState('')
   const [liveNotice, setLiveNotice] = useState<{ message: string; to: string } | null>(null)
 
   useEffect(() => {
@@ -90,41 +87,6 @@ export function AppShell({ children }: PropsWithChildren) {
       void client.removeChannel(channel)
     }
   }, [client, membership?.branchId, preview, role])
-
-  useEffect(() => {
-    if (!client || role !== 'admin' || preview || !membership) {
-      setCashGate('open')
-      setCashGateError('')
-      return
-    }
-    let active = true
-    setCashGate('checking')
-    setCashGateError('')
-    const refreshCashGate = () => {
-      void client.from('cash_sessions').select('opened_at').eq('branch_id', membership.branchId).is('closed_at', null).maybeSingle().then(({ data, error }) => {
-      if (!active) return
-      if (error) {
-        setCashGateError(error.message)
-        setCashGate(current => current === 'checking' ? 'error' : current)
-        return
-      }
-      if (!data) {
-        setCashGate('closed')
-        return
-      }
-      const today = dateKeyInTimeZone(new Date(), membership.timezone)
-      const openedDay = dateKeyInTimeZone(new Date(data.opened_at), membership.timezone)
-      setCashGate(openedDay === today ? 'open' : 'overdue')
-      })
-    }
-    refreshCashGate()
-    window.addEventListener('mercier:cash-session-updated', refreshCashGate)
-    return () => { active = false; window.removeEventListener('mercier:cash-session-updated', refreshCashGate) }
-  }, [client, membership?.branchId, membership?.timezone, preview, role])
-
-  // Keep the selected section visible while the background check runs. Only
-  // block navigation after we know the register is closed, overdue, or failed.
-  const requiresCash = role === 'admin' && !preview && currentPath !== '/caja' && ['closed', 'overdue', 'error'].includes(cashGate)
 
   return (
     <div className="app-frame">
@@ -168,12 +130,7 @@ export function AppShell({ children }: PropsWithChildren) {
           <KeyRound size={17}/><span><b>Recuerda cambiar tu contraseña temporal</b><small>Puedes seguir usando la app. Cuando quieras, crea una contraseña personal desde tu perfil.</small></span><Link to="/perfil">Ir a mi perfil</Link>
         </div>}
         <main className="page-content">
-          {requiresCash ? <section className="panel-card cash-start-gate" role="status">
-            <div className="eyebrow">INICIO DEL DÍA</div>
-            <h1>{cashGate === 'overdue' ? 'Cierra la caja del turno anterior' : cashGate === 'error' ? 'No pudimos verificar la caja' : cashGate === 'checking' ? 'Verificando caja…' : 'Inicia la caja para empezar'}</h1>
-            <p>{cashGate === 'overdue' ? 'Hay un turno de otro día todavía abierto. Ciérralo y registra el efectivo inicial de hoy antes de continuar.' : cashGate === 'error' ? `No se pudo comprobar el estado de caja. ${cashGateError}` : cashGate === 'checking' ? 'Espera un momento mientras comprobamos si el efectivo de hoy ya fue registrado.' : 'Para comenzar el día registra el efectivo físico con el que inicia el turno. Después podrás usar las demás secciones.'}</p>
-            {cashGate !== 'checking' && <Link className="button button-dark" to="/caja">{cashGate === 'overdue' ? 'Revisar y cerrar caja' : 'Ir a iniciar caja'} <Wallet size={16}/></Link>}
-          </section> : children}
+          {children}
         </main>
       </div>
       {liveNotice && <div className="live-admin-notice" role="status" aria-live="polite"><span>{liveNotice.message}</span><Link to={liveNotice.to} onClick={() => setLiveNotice(null)}>Revisar</Link><button type="button" aria-label="Cerrar aviso" onClick={() => setLiveNotice(null)}><X size={15}/></button></div>}
